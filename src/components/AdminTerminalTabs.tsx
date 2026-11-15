@@ -14,9 +14,7 @@ import {
   Download,
   BarChart3, 
   Users, 
-  Settings, 
   CheckCircle2, 
-  CreditCard, 
   Grid, 
   Image as ImageIcon,
   LogOut,
@@ -107,7 +105,7 @@ interface AdminTerminalTabsProps {
   portfolio?: PortfolioItem[];
 }
 
-type MainTab = "ORDERS" | "CATALOG" | "SHOWROOM" | "ANALYTICS" | "PAYSTACK" | "CRM" | "SETTINGS";
+type MainTab = "ORDERS" | "CATALOG" | "SHOWROOM" | "ANALYTICS" | "CRM";
 
 export default function AdminTerminalTabs({ 
   orders = [], 
@@ -532,9 +530,7 @@ export default function AdminTerminalTabs({
     { id: "CATALOG" as const, label: "Products", icon: Grid, count: localProducts.length },
     { id: "SHOWROOM" as const, label: "Showroom", icon: ImageIcon, count: localPortfolio.length },
     { id: "ANALYTICS" as const, label: "Analytics & Sales", icon: BarChart3 },
-    { id: "PAYSTACK" as const, label: "Paystack Payments", icon: CreditCard, count: paidOnlineOrders.length },
     { id: "CRM" as const, label: "Customers", icon: Users, count: uniqueCustomersCount },
-    { id: "SETTINGS" as const, label: "Settings", icon: Settings },
   ];
 
   return (
@@ -1412,69 +1408,7 @@ export default function AdminTerminalTabs({
             </div>
           )}
 
-          {/* TAB 5: PAYSTACK */}
-          {activeMainTab === "PAYSTACK" && (
-            <div className="bg-black/40 backdrop-blur-3xl border border-white/[0.06] rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
-              <div className="border-b border-white/[0.06] pb-4">
-                <h2 className="text-lg font-black uppercase text-white">Paystack Online Payment Records</h2>
-                <p className="text-xs text-slate-400">All payments processed through Paystack Mobile Money and Cards.</p>
-              </div>
-
-              <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-3">
-                <div className="flex items-center gap-3 text-green-400 text-xs font-bold uppercase">
-                  <CheckCircle2 className="w-5 h-5" /> Paystack Gateway Active
-                </div>
-                <p className="text-xs text-slate-300">
-                  Payments are automatically verified and recorded with their unique Paystack Reference.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <h3 className="text-xs font-black uppercase text-slate-300 tracking-wider">
-                  Confirmed Online Transactions ({paidOnlineOrders.length})
-                </h3>
-
-                {paidOnlineOrders.length === 0 ? (
-                  <p className="text-xs text-slate-400 py-6 text-center border border-dashed border-white/10 rounded-2xl">
-                    No online payments recorded yet.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {paidOnlineOrders.map((ord) => (
-                      <div
-                        key={ord.id}
-                        className="bg-black/60 border border-green-500/20 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-white uppercase">{ord.customerName}</span>
-                            <span className="text-[9px] font-mono bg-green-500/20 text-green-400 px-2 py-0.5 rounded">PAID</span>
-                          </div>
-                          <p className="text-xs text-[#D4AF37] font-mono mt-0.5">{ord.phone} • {ord.email}</p>
-                          {ord.paymentReference && (
-                            <p className="text-[10px] text-slate-400 font-mono mt-0.5">
-                              Reference: <strong className="text-white">{ord.paymentReference}</strong>
-                            </p>
-                          )}
-                          <p className="text-[9px] text-slate-500 font-mono">
-                            {new Date(ord.createdAt).toLocaleString()}
-                          </p>
-                        </div>
-
-                        <div className="text-right">
-                          <span className="text-lg font-mono font-black text-green-400">
-                            GH₵ {ord.totalAmount.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 6: CRM DIRECTORY */}
+          {/* TAB 5: CRM DIRECTORY */}
           {activeMainTab === "CRM" && (
             <div className="bg-black/40 backdrop-blur-3xl border border-white/[0.06] rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
               <div className="border-b border-white/[0.06] pb-4">
@@ -1512,45 +1446,6 @@ export default function AdminTerminalTabs({
                     </div>
                   );
                 })}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 7: SETTINGS */}
-          {activeMainTab === "SETTINGS" && (
-            <div className="bg-black/40 backdrop-blur-3xl border border-white/[0.06] rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
-              <div className="border-b border-white/[0.06] pb-4">
-                <h2 className="text-lg font-black uppercase text-white">Dashboard Settings</h2>
-                <p className="text-xs text-slate-400">System configuration and connection statuses.</p>
-              </div>
-
-              <div className="space-y-4">
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-4">
-                  <h4 className="text-xs font-bold uppercase text-[#D4AF37]">Store Database</h4>
-                  <p className="text-xs text-slate-300 mt-1">Production Database Storage</p>
-                  <p className="text-[10px] text-emerald-400 mt-0.5">Active &amp; Secured</p>
-                </div>
-
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-4">
-                  <h4 className="text-xs font-bold uppercase text-[#D4AF37]">Payment Gateway</h4>
-                  <p className="text-xs text-slate-300 mt-1">Paystack Online Checkout (MoMo & Card)</p>
-                  <p className="text-[10px] text-green-400 mt-0.5">✓ Active and ready</p>
-                </div>
-
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-4">
-                  <h4 className="text-xs font-bold uppercase text-[#D4AF37]">Cloudinary Media Storage</h4>
-                  <p className="text-xs text-slate-300 mt-1">Preset: cal_web_preset</p>
-                  <p className="text-[10px] text-green-400 mt-0.5">✓ Ready for direct uploads</p>
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    onClick={handleLogout}
-                    className="bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 font-black text-xs uppercase px-5 py-3 rounded-xl transition flex items-center gap-2"
-                  >
-                    <LogOut className="w-4 h-4" /> Log Out
-                  </button>
-                </div>
               </div>
             </div>
           )}

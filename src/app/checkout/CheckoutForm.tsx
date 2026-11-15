@@ -27,6 +27,7 @@ export default function CheckoutForm() {
   const [deliveryLocation, setDeliveryLocation] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [stockNotice, setStockNotice] = useState("");
   const [liveStockMap, setLiveStockMap] = useState<Record<string, number>>({});
   const [completedOrder, setCompletedOrder] = useState<{
     orderId: string;
@@ -35,7 +36,17 @@ export default function CheckoutForm() {
     paymentMethod: string;
   } | null>(null);
 
-  // Fetch live product stocks on mount to clamp any over-budget quantities
+  // Helper to resolve clean product ID from cart item
+  const getCleanProductId = (item: { id: string; productId?: string }) => {
+    if (item.productId) return item.productId;
+    const parts = item.id.split("-");
+    if (parts.length > 1 && !isNaN(Number(parts[parts.length - 1]))) {
+      return parts.slice(0, -1).join("-");
+    }
+    return item.id;
+  };
+
+  // Fetch live product stocks on mount and auto-clamp any over-budget quantities
   useEffect(() => {
     let isMounted = true;
     async function fetchLiveStock() {
@@ -44,12 +55,41 @@ export default function CheckoutForm() {
         if (!res.ok) return;
         const data = await res.json();
         if (data.products && Array.isArray(data.products) && isMounted) {
-          const map: Record<string, number> = {};
-          data.products.forEach((p: { id: string; stockQuantity: number }) => {
-            map[p.id] = p.stockQuantity ?? 0;
+          const idMap: Record<string, number> = {};
+          const titleMap: Record<string, number> = {};
+
+          data.products.forEach((p: { id: string; title: string; stockQuantity: number }) => {
+            idMap[p.id] = p.stockQuantity ?? 0;
+            if (p.title) {
+              titleMap[p.title.trim().toLowerCase()] = p.stockQuantity ?? 0;
+            }
           });
-          setLiveStockMap(map);
-          syncStock(map);
+
+          setLiveStockMap(idMap);
+          syncStock(idMap);
+
+          // Auto-clamp any items in the cart exceeding stock right now
+          let adjusted = false;
+          items.forEach((item) => {
+            const cleanId = getCleanProductId(item);
+            const liveStock =
+              idMap[cleanId] ??
+              idMap[item.id] ??
+              titleMap[item.title?.trim().toLowerCase()] ??
+              item.stockQuantity;
+
+            if (liveStock !== undefined && item.quantity > liveStock) {
+              const clamped = Math.max(1, liveStock);
+              updateQuantity(item.id, clamped, liveStock);
+              adjusted = true;
+            }
+          });
+
+          if (adjusted) {
+            setStockNotice(
+              "Notice: Some item quantities in your cart were automatically adjusted to match currently available stock."
+            );
+          }
         }
       } catch (e) {
         console.error("Error checking live stock:", e);
@@ -59,17 +99,14 @@ export default function CheckoutForm() {
     return () => {
       isMounted = false;
     };
-  }, [syncStock]);
+  }, [items, syncStock, updateQuantity]);
 
-  // 1. Base Product Cart Subtotal
+  // Transparent Subtotal: Customer pays ONLY the exact item price (No annoying processing fees added)
   const cartSubtotal = items.reduce((acc, item) => acc + Number(item.price) * item.quantity, 0);
+  const finalBillAmount = cartSubtotal;
 
-  // 2. 2% Paystack processing share added only when paying online
-  const customerShare = settlementMode === "online" ? cartSubtotal * 0.02 : 0;
-  const finalBillAmount = cartSubtotal + customerShare;
-
-  // 3. Platform Fee (2.05%) in pesewas
-  const developerFeePesewas = Math.round(cartSubtotal * 0.0205 * 100);
+  // Developer processing fee in pesewas for automated Paystack subaccount split
+  const developerFeePesewas = Math.round(cartSubtotal * 0.02 * 100);
 
   const hasPhysicalProducts = items.some((item) => item.type === "product" || !item.type);
   const isLocationRequired = settlementMode === "delivery" || hasPhysicalProducts;
@@ -322,6 +359,12 @@ export default function CheckoutForm() {
             </div>
           )}
 
+          {stockNotice && (
+            <div className="bg-amber-50 border border-amber-200 text-amber-900 p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2 animate-fade-in">
+              <span className="text-base">ℹ️</span> {stockNotice}
+            </div>
+          )}
+
           <form onSubmit={handleCheckout} className="space-y-4">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5 text-slate-700">
@@ -456,8 +499,11 @@ export default function CheckoutForm() {
               <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
                 {items.map((item) => {
                   const itemOptions = item.customOptions || item.customData;
-                  const productId = item.productId || item.id;
-                  const currentStock = liveStockMap[productId] ?? item.stockQuantity;
+                  const cleanId = getCleanProductId(item);
+                  const currentStock =
+                    liveStockMap[cleanId] ??
+                    liveStockMap[item.id] ??
+                    item.stockQuantity;
                   const isStockRestricted = currentStock !== undefined;
                   const isMaxReached = isStockRestricted && item.quantity >= currentStock;
                   const isOutOfStock = isStockRestricted && currentStock <= 0;
@@ -465,28 +511,37 @@ export default function CheckoutForm() {
                   return (
                     <div
                       key={item.id}
-                      className={`bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm transition ${
+                      className={`bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm transition-all duration-300 hover:shadow-md ${
                         isOutOfStock ? "border-red-300 bg-red-50/20" : "border-slate-200"
                       }`}
                     >
-                      <div className="flex justify-between items-start gap-2">
+                      <div className="flex justify-between items-start gap-3">
+                        {item.imageUrl && (
+                          <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 relative">
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
                         <div className="flex-1 min-w-0">
                           <h4 className="text-xs sm:text-sm font-black uppercase text-[#002147] truncate">
                             {item.title}
                           </h4>
-                          <div className="flex items-center gap-2 mt-1">
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
                             {item.type && (
-                              <p className="text-[10px] text-slate-400 capitalize">
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
                                 {item.type}
-                              </p>
+                              </span>
                             )}
                             {isStockRestricted && (
                               <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full transition ${
                                   isOutOfStock
-                                    ? "bg-red-100 text-red-700"
+                                    ? "bg-red-100 text-red-700 font-black animate-pulse"
                                     : isMaxReached
-                                    ? "bg-amber-100 text-amber-800"
+                                    ? "bg-amber-100 text-amber-800 font-bold"
                                     : "bg-emerald-50 text-emerald-700"
                                 }`}
                               >
@@ -523,7 +578,7 @@ export default function CheckoutForm() {
                               item.quantity > 1 && updateQuantity(item.id, item.quantity - 1, currentStock)
                             }
                             disabled={item.quantity <= 1}
-                            className="px-2.5 py-1 text-xs font-black text-slate-500 hover:bg-slate-200 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="px-3 py-1.5 text-xs font-black text-slate-600 hover:bg-slate-200 transition active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed"
                             title="Decrease quantity"
                           >
                             -
@@ -539,8 +594,8 @@ export default function CheckoutForm() {
                               }
                             }}
                             disabled={isMaxReached}
-                            className="px-2.5 py-1 text-xs font-black text-slate-500 hover:bg-slate-200 transition disabled:opacity-30 disabled:cursor-not-allowed"
-                            title={isMaxReached ? `Only ${currentStock} in stock` : "Increase quantity"}
+                            className="px-3 py-1.5 text-xs font-black text-slate-600 hover:bg-slate-200 transition active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed"
+                            title={isMaxReached ? `Only ${currentStock} available in stock` : "Increase quantity"}
                           >
                             +
                           </button>
@@ -549,7 +604,7 @@ export default function CheckoutForm() {
                         <button
                           type="button"
                           onClick={() => removeItem(item.id)}
-                          className="text-[10px] font-bold text-red-500 uppercase hover:text-red-700 transition"
+                          className="text-[10px] font-bold text-red-500 hover:text-red-700 uppercase tracking-wider transition hover:underline"
                         >
                           Remove
                         </button>
@@ -559,27 +614,33 @@ export default function CheckoutForm() {
                 })}
               </div>
 
-              {/* Order Calculation */}
-              <div className="pt-4 border-t border-slate-200 space-y-2 text-xs">
+              {/* Clean, Professional Order Calculation */}
+              <div className="pt-4 border-t border-slate-200 space-y-2.5 text-xs">
                 <div className="flex justify-between items-center text-slate-600 font-semibold">
                   <span>Items Subtotal</span>
-                  <span className="font-mono">GH₵ {cartSubtotal.toFixed(2)}</span>
+                  <span className="font-mono text-slate-900 font-bold">GH₵ {cartSubtotal.toFixed(2)}</span>
                 </div>
 
-                {settlementMode === "online" && (
-                  <div className="flex justify-between items-center text-amber-700 font-semibold">
-                    <span>Paystack Processing Fee (2%)</span>
-                    <span className="font-mono">+ GH₵ {customerShare.toFixed(2)}</span>
-                  </div>
-                )}
+                <div className="flex justify-between items-center text-slate-500 text-[11px]">
+                  <span>Delivery &amp; Handling</span>
+                  <span className="text-emerald-600 font-bold">Standard Store Pickup / Doorstep Delivery</span>
+                </div>
 
-                <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
-                  <span className="text-xs sm:text-sm font-black uppercase text-slate-800">
-                    Total to Pay
-                  </span>
-                  <span className="text-lg sm:text-xl font-mono font-black text-[#002147]">
+                <div className="pt-3 border-t border-slate-200 flex justify-between items-center">
+                  <div>
+                    <span className="text-xs sm:text-sm font-black uppercase text-slate-800 block">
+                      Total Amount
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-medium">All taxes included &bull; No extra hidden charges</span>
+                  </div>
+                  <span className="text-xl sm:text-2xl font-mono font-black text-[#002147]">
                     GH₵ {finalBillAmount.toFixed(2)}
                   </span>
+                </div>
+
+                <div className="pt-2 bg-emerald-50/70 border border-emerald-100 rounded-xl p-3 flex items-center gap-2 text-emerald-800 text-[11px] font-medium">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Secure 256-bit encrypted checkout. Verified merchant.</span>
                 </div>
               </div>
             </div>

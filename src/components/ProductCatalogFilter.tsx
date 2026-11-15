@@ -109,7 +109,7 @@ export default function ProductCatalogFilter({ initialProducts }: FilterProps) {
             return (
               <div
                 key={product.id}
-                className="backdrop-blur-xl bg-white/[0.02] border border-white/[0.06] rounded-3xl overflow-hidden shadow-2xl hover:border-[#D4AF37]/30 transition duration-500 flex flex-col justify-between group hover:shadow-[0_0_40px_rgba(212,175,55,0.03)]"
+                className="backdrop-blur-xl bg-white/[0.02] border border-white/[0.06] rounded-3xl overflow-hidden shadow-2xl hover:border-[#D4AF37]/40 transition-all duration-300 flex flex-col justify-between group hover:shadow-[0_12px_40px_rgba(212,175,55,0.08)] hover:-translate-y-1.5"
               >
                 {/* Product Image Section */}
                 <div className="relative w-full h-56 bg-white/[0.01] overflow-hidden border-b border-white/[0.04]">
@@ -118,13 +118,22 @@ export default function ProductCatalogFilter({ initialProducts }: FilterProps) {
                     alt={product.title || "Catalog Stock"}
                     fill
                     sizes="(max-w-7xl) 25vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition duration-700 opacity-90 group-hover:opacity-100"
+                    className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"
                   />
                   {product.isCustomizable && (
                     <span className="absolute top-3 right-3 bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] text-[8px] font-black uppercase tracking-widest px-2.5 py-1 rounded-md shadow-lg border border-white/10 animate-pulse">
                       Print Ready
                     </span>
                   )}
+                  {product.stockQuantity <= 0 ? (
+                    <span className="absolute bottom-3 left-3 bg-red-600/90 backdrop-blur-md text-white text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow">
+                      Out of Stock
+                    </span>
+                  ) : product.stockQuantity <= 3 ? (
+                    <span className="absolute bottom-3 left-3 bg-amber-600/90 backdrop-blur-md text-white text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow">
+                      Only {product.stockQuantity} Left
+                    </span>
+                  ) : null}
                 </div>
 
                 {/* Details Section */}
@@ -151,7 +160,7 @@ export default function ProductCatalogFilter({ initialProducts }: FilterProps) {
                     </div>
                     <Link
                       href={`/products/${product.id}`}
-                      className="bg-white text-[#002147] font-black text-[9px] uppercase tracking-widest px-4 py-3 rounded-xl hover:bg-gradient-to-r hover:from-[#D4AF37] hover:to-[#F3CD59] hover:text-[#002147] transition duration-300 shadow-md transform active:scale-95"
+                      className="bg-white text-[#002147] font-black text-[9px] uppercase tracking-widest px-4 py-3 rounded-xl hover:bg-gradient-to-r hover:from-[#D4AF37] hover:to-[#F3CD59] hover:text-[#002147] transition-all duration-300 shadow-md hover:shadow-[#D4AF37]/25 transform active:scale-95 hover:scale-105"
                     >
                       Configure
                     </Link>

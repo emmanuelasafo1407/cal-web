@@ -65,10 +65,13 @@ export default function NavBar() {
           {/* Cart Button */}
           <Link
             href="/checkout"
-            className="relative flex items-center gap-1.5 bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] font-black text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-lg shadow-lg hover:shadow-[#D4AF37]/20 transition duration-200"
+            className="relative flex items-center gap-1.5 bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] font-black text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-lg shadow-lg hover:shadow-[#D4AF37]/30 transition-all duration-300 hover:scale-105 active:scale-95"
           >
             <ShoppingBag className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span className="bg-[#002147]/15 w-4 h-4 rounded-full flex items-center justify-center font-mono text-[10px]">
+            <span
+              key={totalQuantity}
+              className="bg-[#002147] text-[#D4AF37] w-4 h-4 rounded-full flex items-center justify-center font-mono text-[10px] font-bold shadow animate-badge-pop"
+            >
               {totalQuantity}
             </span>
           </Link>
