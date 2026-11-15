@@ -28,6 +28,21 @@ import {
   AlertCircle
 } from "lucide-react";
 import CldUploader from "@/components/CldUploader";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from "recharts";
 
 interface CustomItemData {
   title?: string;
@@ -169,6 +184,57 @@ export default function AdminTerminalTabs({
   const completedOrdersCount = localOrders.filter((o) => o.status === "COMPLETED").length;
   const avgOrderValue = localOrders.length > 0 ? totalGrossRevenue / localOrders.length : 0;
   const uniqueCustomersCount = new Set(localOrders.map((o) => o.phone)).size;
+
+  // Real Analytics Chart Calculations
+  // 1. Revenue & Sales Trend Over Time (chronological order)
+  const revenueTrendMap: Record<string, { date: string; revenue: number; orders: number }> = {};
+  const sortedOrdersForChart = [...localOrders].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+  );
+  sortedOrdersForChart.forEach((o) => {
+    const d = new Date(o.createdAt);
+    const dateLabel = isNaN(d.getTime())
+      ? "Recent"
+      : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    if (!revenueTrendMap[dateLabel]) {
+      revenueTrendMap[dateLabel] = { date: dateLabel, revenue: 0, orders: 0 };
+    }
+    revenueTrendMap[dateLabel].revenue += Number(o.totalAmount || 0);
+    revenueTrendMap[dateLabel].orders += 1;
+  });
+  const revenueChartData = Object.values(revenueTrendMap);
+  const finalRevenueChartData =
+    revenueChartData.length > 0
+      ? revenueChartData
+      : [
+          { date: "Day 1", revenue: 0, orders: 0 },
+          { date: "Day 2", revenue: 0, orders: 0 },
+        ];
+
+  // 2. Order Status Breakdown for Donut Chart
+  const pendingDeliveryCount = deliveryOrders.filter((o) => o.paymentStatus !== "PAID").length;
+  const orderStatusChartData = [
+    { name: "Paid Online", value: paidOnlineOrders.length, color: "#10B981" },
+    { name: "Pending Delivery", value: pendingDeliveryCount, color: "#F59E0B" },
+    { name: "Completed", value: completedOrdersCount, color: "#D4AF37" },
+  ].filter((item) => item.value > 0);
+
+  const finalOrderStatusData =
+    orderStatusChartData.length > 0
+      ? orderStatusChartData
+      : [{ name: "No Orders Yet", value: 1, color: "#334155" }];
+
+  // 3. Product Inventory & Stock Health for Bar Chart
+  const productStockData = localProducts.slice(0, 8).map((p) => ({
+    name: p.title.length > 14 ? p.title.slice(0, 14) + "..." : p.title,
+    stock: p.stockQuantity,
+  }));
+
+  // 4. Payment Method Volume Comparison
+  const paymentVolumeData = [
+    { name: "Paystack Online", volume: paidOnlineRevenue },
+    { name: "Pay on Delivery", volume: deliveryPendingRevenue },
+  ];
 
   // CSV Export Handler
   const exportToCSV = () => {
@@ -942,114 +1008,405 @@ export default function AdminTerminalTabs({
             </div>
           )}
 
-          {/* TAB 4: ANALYTICS & LEDGER */}
+          {/* TAB 4: ANALYTICS & SALES CHARTS */}
           {activeMainTab === "ANALYTICS" && (
-            <div className="bg-black/40 backdrop-blur-3xl border border-white/[0.06] rounded-3xl p-5 sm:p-7 space-y-7 shadow-2xl">
+            <div className="bg-black/40 backdrop-blur-3xl border border-white/[0.06] rounded-3xl p-5 sm:p-7 space-y-7 shadow-2xl animate-fade-in">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-white/[0.06] pb-5">
                 <div>
-                  <h2 className="text-lg font-black uppercase text-white">Sales & Financial Overview</h2>
-                  <p className="text-xs text-slate-400">Track total orders, online payments, and delivery balances.</p>
+                  <h2 className="text-lg font-black uppercase text-white tracking-wide">
+                    Store Analytics &amp; Revenue Overview
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Live charts and performance analytics across orders, stock, and payment channels.
+                  </p>
                 </div>
                 <button
                   onClick={exportToCSV}
-                  className="bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase px-4 py-2.5 rounded-xl flex items-center gap-2 transition border border-white/10 shrink-0"
+                  className="bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase px-4 py-2.5 rounded-xl flex items-center gap-2 transition border border-white/10 shrink-0 hover:border-[#D4AF37]/50"
                 >
-                  <Download className="w-4 h-4" /> Export CSV File
+                  <Download className="w-4 h-4 text-[#D4AF37]" /> Export CSV File
                 </button>
               </div>
 
-              {/* Metric Cards */}
+              {/* Animated Metric Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-1.5">
+                <div className="bg-black/60 border border-white/10 hover:border-[#D4AF37]/40 rounded-2xl p-5 space-y-2 transition-all duration-300 hover:shadow-lg hover:shadow-[#D4AF37]/5 group">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Total Sales Volume</span>
-                    <DollarSign className="w-4 h-4 text-[#D4AF37]" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-300">Total Sales Volume</span>
+                    <div className="p-2 rounded-xl bg-[#D4AF37]/10 text-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#002147] transition">
+                      <DollarSign className="w-4 h-4" />
+                    </div>
                   </div>
                   <p className="text-2xl font-mono font-black text-[#D4AF37]">
                     GH₵ {totalGrossRevenue.toFixed(2)}
                   </p>
-                  <p className="text-[10px] text-slate-400">{localOrders.length} total orders recorded</p>
+                  <p className="text-[10px] text-slate-400 font-medium">
+                    {localOrders.length} total orders placed
+                  </p>
                 </div>
 
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-1.5">
+                <div className="bg-black/60 border border-white/10 hover:border-emerald-500/40 rounded-2xl p-5 space-y-2 transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/5 group">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Paystack Online (Paid)</span>
-                    <CheckCircle2 className="w-4 h-4 text-green-400" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-300">Online Paid (Paystack)</span>
+                    <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-black transition">
+                      <CheckCircle2 className="w-4 h-4" />
+                    </div>
                   </div>
-                  <p className="text-2xl font-mono font-black text-green-400">
+                  <p className="text-2xl font-mono font-black text-emerald-400">
                     GH₵ {paidOnlineRevenue.toFixed(2)}
                   </p>
-                  <p className="text-[10px] text-slate-400">{paidOnlineOrders.length} confirmed online payments</p>
+                  <p className="text-[10px] text-slate-400 font-medium">
+                    {paidOnlineOrders.length} confirmed mobile money &amp; card payments
+                  </p>
                 </div>
 
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-1.5">
+                <div className="bg-black/60 border border-white/10 hover:border-amber-500/40 rounded-2xl p-5 space-y-2 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/5 group">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Pay on Delivery (Pending)</span>
-                    <Clock className="w-4 h-4 text-amber-400" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-300">Pay on Delivery</span>
+                    <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 group-hover:bg-amber-500 group-hover:text-black transition">
+                      <Clock className="w-4 h-4" />
+                    </div>
                   </div>
                   <p className="text-2xl font-mono font-black text-amber-400">
                     GH₵ {deliveryPendingRevenue.toFixed(2)}
                   </p>
-                  <p className="text-[10px] text-slate-400">{deliveryOrders.filter((o) => o.paymentStatus !== "PAID").length} orders pending payment at delivery</p>
+                  <p className="text-[10px] text-slate-400 font-medium">
+                    {deliveryOrders.filter((o) => o.paymentStatus !== "PAID").length} orders pending payment upon arrival
+                  </p>
                 </div>
 
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-1.5">
+                <div className="bg-black/60 border border-white/10 hover:border-blue-500/40 rounded-2xl p-5 space-y-2 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/5 group">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Completed Deliveries</span>
-                    <ShoppingBag className="w-4 h-4 text-blue-400" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-300">Completed Orders</span>
+                    <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400 group-hover:bg-blue-500 group-hover:text-white transition">
+                      <ShoppingBag className="w-4 h-4" />
+                    </div>
                   </div>
                   <p className="text-2xl font-mono font-black text-white">
                     {completedOrdersCount}
                   </p>
-                  <p className="text-[10px] text-slate-400">Fulfilled orders</p>
+                  <p className="text-[10px] text-slate-400 font-medium">
+                    Successfully fulfilled and delivered
+                  </p>
                 </div>
 
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-1.5">
+                <div className="bg-black/60 border border-white/10 hover:border-purple-500/40 rounded-2xl p-5 space-y-2 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/5 group">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Average Order Amount</span>
-                    <TrendingUp className="w-4 h-4 text-[#D4AF37]" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-300">Average Order Size</span>
+                    <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition">
+                      <TrendingUp className="w-4 h-4" />
+                    </div>
                   </div>
                   <p className="text-2xl font-mono font-black text-white">
                     GH₵ {avgOrderValue.toFixed(2)}
                   </p>
-                  <p className="text-[10px] text-slate-400">Per customer order average</p>
+                  <p className="text-[10px] text-slate-400 font-medium">
+                    Average purchase amount per customer
+                  </p>
                 </div>
 
-                <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-1.5">
+                <div className="bg-black/60 border border-white/10 hover:border-cyan-500/40 rounded-2xl p-5 space-y-2 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/5 group">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Total Unique Customers</span>
-                    <Users className="w-4 h-4 text-purple-400" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-300">Customer Base</span>
+                    <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 group-hover:bg-cyan-500 group-hover:text-black transition">
+                      <Users className="w-4 h-4" />
+                    </div>
                   </div>
                   <p className="text-2xl font-mono font-black text-white">
                     {uniqueCustomersCount}
                   </p>
-                  <p className="text-[10px] text-slate-400">Registered phone numbers</p>
+                  <p className="text-[10px] text-slate-400 font-medium">
+                    Unique verified customer contacts
+                  </p>
                 </div>
               </div>
 
-              {/* Revenue Breakdown */}
-              <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-3">
-                <h3 className="text-xs font-black uppercase text-white tracking-wider">Recent Orders Breakdown</h3>
-                <div className="space-y-2.5 pt-1">
-                  {localOrders.slice(0, 10).map((o) => {
-                    const percentage = totalGrossRevenue > 0 ? (o.totalAmount / totalGrossRevenue) * 100 : 0;
-                    return (
-                      <div key={o.id} className="space-y-1">
-                        <div className="flex justify-between text-xs font-mono">
-                          <span className="text-slate-300 font-bold uppercase truncate max-w-[200px]">
-                            {o.customerName} (#{o.id.slice(0, 6)})
-                          </span>
-                          <span className="text-[#D4AF37] font-black">GH₵ {o.totalAmount.toFixed(2)}</span>
-                        </div>
-                        <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] rounded-full transition-all duration-500"
-                            style={{ width: `${Math.max(percentage, 5)}%` }}
+              {/* REAL CHARTS SECTION 1: Revenue Line/Area Chart & Status Donut */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+                {/* 1. Revenue & Sales Trend Over Time */}
+                <div className="lg:col-span-8 bg-black/60 border border-white/10 rounded-2xl p-5 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="text-sm font-black uppercase text-white tracking-wide">
+                        Revenue Trend &amp; Sales Growth
+                      </h3>
+                      <p className="text-[11px] text-slate-400">
+                        Order sales progression in GH₵ over time
+                      </p>
+                    </div>
+                    <span className="text-[10px] bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/30 px-2.5 py-1 rounded-full font-bold">
+                      GH₵ Gross Volume
+                    </span>
+                  </div>
+
+                  <div className="h-64 sm:h-72 w-full pt-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={finalRevenueChartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="revenueGoldGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#D4AF37" stopOpacity={0.4} />
+                            <stop offset="95%" stopColor="#D4AF37" stopOpacity={0.0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                        <XAxis 
+                          dataKey="date" 
+                          stroke="#94A3B8" 
+                          fontSize={11} 
+                          tickLine={false}
+                          axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
+                        />
+                        <YAxis 
+                          stroke="#94A3B8" 
+                          fontSize={11} 
+                          tickLine={false}
+                          axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
+                          tickFormatter={(val) => `GH₵${val}`}
+                        />
+                        <Tooltip
+                          content={({ active, payload, label }) => {
+                            if (active && payload && payload.length) {
+                              return (
+                                <div className="bg-[#001530]/95 border border-[#D4AF37]/40 backdrop-blur-xl p-3 rounded-xl shadow-2xl text-xs space-y-1">
+                                  <p className="font-bold text-slate-300">{label}</p>
+                                  <p className="text-[#D4AF37] font-mono font-black text-sm">
+                                    GH₵ {Number(payload[0].value || 0).toFixed(2)}
+                                  </p>
+                                  {payload[0].payload?.orders !== undefined && (
+                                    <p className="text-[10px] text-slate-400">
+                                      {payload[0].payload.orders} order(s)
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="revenue"
+                          stroke="#D4AF37"
+                          strokeWidth={2.5}
+                          fillOpacity={1}
+                          fill="url(#revenueGoldGradient)"
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* 2. Order Status Donut Chart */}
+                <div className="lg:col-span-4 bg-black/60 border border-white/10 rounded-2xl p-5 space-y-4 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-sm font-black uppercase text-white tracking-wide">
+                      Payment &amp; Order Status
+                    </h3>
+                    <p className="text-[11px] text-slate-400">
+                      Breakdown by fulfillment channel
+                    </p>
+                  </div>
+
+                  <div className="h-48 sm:h-52 w-full flex items-center justify-center">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={finalOrderStatusData}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={48}
+                          outerRadius={72}
+                          paddingAngle={5}
+                          dataKey="value"
+                        >
+                          {finalOrderStatusData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.color || "#D4AF37"} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="bg-[#001530]/95 border border-white/10 p-2.5 rounded-xl shadow-xl text-xs">
+                                  <span className="font-bold text-white">{d.name}: </span>
+                                  <span className="font-mono font-black text-[#D4AF37]">{d.value}</span>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  <div className="space-y-1.5 pt-2 border-t border-white/[0.06]">
+                    {finalOrderStatusData.map((item) => (
+                      <div key={item.name} className="flex justify-between items-center text-xs">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full"
+                            style={{ backgroundColor: item.color || "#D4AF37" }}
                           />
+                          <span className="text-slate-300 font-medium">{item.name}</span>
+                        </div>
+                        <span className="font-mono font-bold text-white">{item.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* REAL CHARTS SECTION 2: Inventory Stock & Payment Methods */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* 3. Product Inventory Stock Levels (Bar Chart) */}
+                <div className="lg:col-span-7 bg-black/60 border border-white/10 rounded-2xl p-5 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="text-sm font-black uppercase text-white tracking-wide">
+                        Inventory Stock Levels
+                      </h3>
+                      <p className="text-[11px] text-slate-400">
+                        Remaining stock per product (Red indicates low stock &le; 2)
+                      </p>
+                    </div>
+                    <span className="text-[10px] bg-white/5 border border-white/10 text-slate-300 px-2.5 py-1 rounded-full font-bold">
+                      Units in Stock
+                    </span>
+                  </div>
+
+                  <div className="h-56 sm:h-64 w-full pt-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={productStockData} margin={{ top: 10, right: 10, left: -20, bottom: 25 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                        <XAxis 
+                          dataKey="name" 
+                          stroke="#94A3B8" 
+                          fontSize={10} 
+                          tickLine={false}
+                          interval={0}
+                          angle={-15}
+                          textAnchor="end"
+                        />
+                        <YAxis 
+                          stroke="#94A3B8" 
+                          fontSize={11} 
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="bg-[#001530]/95 border border-[#D4AF37]/40 p-2.5 rounded-xl shadow-xl text-xs space-y-1">
+                                  <p className="font-bold text-white">{d.name}</p>
+                                  <p className={`font-mono font-bold ${d.stock <= 2 ? "text-red-400" : "text-emerald-400"}`}>
+                                    {d.stock} unit(s) available
+                                  </p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar dataKey="stock" radius={[6, 6, 0, 0]}>
+                          {productStockData.map((entry, index) => (
+                            <Cell
+                              key={`stock-cell-${index}`}
+                              fill={entry.stock <= 2 ? "#EF4444" : "#D4AF37"}
+                            />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* 4. Payment Method Volume Comparison (Bar Chart) */}
+                <div className="lg:col-span-5 bg-black/60 border border-white/10 rounded-2xl p-5 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-black uppercase text-white tracking-wide">
+                      Revenue by Payment Channel
+                    </h3>
+                    <p className="text-[11px] text-slate-400">
+                      Paystack Online vs Cash on Delivery collection (GH₵)
+                    </p>
+                  </div>
+
+                  <div className="h-56 sm:h-64 w-full pt-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={paymentVolumeData} margin={{ top: 10, right: 10, left: -10, bottom: 10 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                        <XAxis dataKey="name" stroke="#94A3B8" fontSize={11} tickLine={false} />
+                        <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} tickFormatter={(val) => `GH₵${val}`} />
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="bg-[#001530]/95 border border-white/10 p-2.5 rounded-xl shadow-xl text-xs">
+                                  <p className="font-bold text-white">{d.name}</p>
+                                  <p className="font-mono font-black text-[#D4AF37]">
+                                    GH₵ {Number(d.volume).toFixed(2)}
+                                  </p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar dataKey="volume" radius={[6, 6, 0, 0]}>
+                          <Cell fill="#10B981" />
+                          <Cell fill="#F59E0B" />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              {/* RECENT ORDERS QUICK LEDGER */}
+              <div className="bg-black/60 border border-white/10 rounded-2xl p-5 space-y-3">
+                <div className="flex justify-between items-center border-b border-white/[0.06] pb-3">
+                  <h3 className="text-xs font-black uppercase text-white tracking-wider">
+                    Recent Customer Transactions
+                  </h3>
+                  <span className="text-[10px] text-slate-400">Latest 5 orders</span>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  {localOrders.slice(0, 5).map((o) => (
+                    <div
+                      key={o.id}
+                      className="flex flex-col sm:flex-row justify-between sm:items-center p-3 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-xl transition gap-2"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-[#D4AF37]/10 flex items-center justify-center text-[#D4AF37] font-black text-xs font-mono">
+                          #{o.id.slice(0, 4)}
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-white uppercase">{o.customerName}</p>
+                          <p className="text-[10px] text-slate-400 font-mono">{o.phone} &bull; {new Date(o.createdAt).toLocaleDateString()}</p>
                         </div>
                       </div>
-                    );
-                  })}
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3">
+                        <span
+                          className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                            o.paymentStatus === "PAID"
+                              ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                              : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                          }`}
+                        >
+                          {o.paymentStatus === "PAID" ? "Paid Online" : "Payment Pending"}
+                        </span>
+                        <span className="text-xs font-mono font-black text-[#D4AF37]">
+                          GH₵ {Number(o.totalAmount).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1169,9 +1526,9 @@ export default function AdminTerminalTabs({
 
               <div className="space-y-4">
                 <div className="bg-black/60 border border-white/10 rounded-2xl p-4">
-                  <h4 className="text-xs font-bold uppercase text-[#D4AF37]">Database</h4>
-                  <p className="text-xs text-slate-300 mt-1">MySQL via XAMPP / Cloud Database</p>
-                  <p className="text-[10px] text-green-400 mt-0.5">✓ Connected & synchronized</p>
+                  <h4 className="text-xs font-bold uppercase text-[#D4AF37]">Store Database</h4>
+                  <p className="text-xs text-slate-300 mt-1">Production Database Storage</p>
+                  <p className="text-[10px] text-emerald-400 mt-0.5">Active &amp; Secured</p>
                 </div>
 
                 <div className="bg-black/60 border border-white/10 rounded-2xl p-4">

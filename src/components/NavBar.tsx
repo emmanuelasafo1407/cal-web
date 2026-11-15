@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/store/useCart";
-import { ShoppingBag, PhoneCall, Menu, X, Shield } from "lucide-react";
+import { ShoppingBag, PhoneCall, Menu, X } from "lucide-react";
 
 export default function NavBar() {
   const items = useCart((state) => state.items);
@@ -99,13 +99,6 @@ export default function NavBar() {
                 {link.name}
               </Link>
             ))}
-            <Link
-              href="/admin"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2.5 px-4 text-slate-400 hover:text-white hover:bg-white/[0.08] rounded-xl transition flex items-center justify-center gap-1.5 text-[11px]"
-            >
-              <Shield className="w-3.5 h-3.5 text-[#D4AF37]" /> Admin Portal
-            </Link>
           </nav>
         </div>
       )}

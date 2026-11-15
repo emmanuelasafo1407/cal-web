@@ -221,13 +221,13 @@ export default function ProductOrderForm({ product }: ProductOrderFormProps) {
         onClick={handleAddToCart}
         className="w-full bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] font-black text-xs uppercase tracking-widest py-4 rounded-xl shadow-md hover:from-[#002147] hover:to-[#002147] hover:text-white transition duration-300 transform active:scale-95"
       >
-        Add to Terminal Cart
+        Add to Cart
       </button>
 
       {/* Immediate Toast Alert Feedback */}
       {addedMessage && (
         <div className="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-[10px] font-black text-center uppercase tracking-wider">
-          ✓ Context added to checkout payload terminal successfully!
+          ✓ Added to cart successfully!
         </div>
       )}
     </div>

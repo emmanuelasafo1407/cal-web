@@ -59,6 +59,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       title: displayTitle,
       price: unitPrice,
       quantity,
+      stockQuantity: product.stockQuantity,
       imageUrl: product.imageUrl,
       customOptions: isApparel
         ? {

@@ -134,15 +134,15 @@ export default async function AdminPage() {
       <header className="mb-6 border-b border-white/[0.06] pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D4AF37]">
-            Management Portal
+            Constant A. Liberty Ventures
           </p>
           <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight mt-0.5">
             Store Admin Dashboard
           </h1>
         </div>
-        <div className="flex items-center gap-2 bg-green-500/10 text-green-400 border border-green-500/20 px-3.5 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider">
-          <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-          Database Connected
+        <div className="flex items-center gap-2 bg-white/[0.04] border border-white/10 px-3.5 py-1.5 rounded-xl text-[11px] text-slate-300 font-bold">
+          <span className="w-2 h-2 rounded-full bg-[#D4AF37]" />
+          Store Overview &amp; Control
         </div>
       </header>
 

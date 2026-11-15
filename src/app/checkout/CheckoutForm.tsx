@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCart } from "@/store/useCart";
 import { usePaystackPayment } from "react-paystack";
 import { CheckCircle2, ShoppingBag, ShieldCheck, ArrowLeft, MessageCircle } from "lucide-react";
@@ -17,6 +17,7 @@ export default function CheckoutForm() {
   const items = useCart((state) => state.items);
   const removeItem = useCart((state) => state.removeItem);
   const updateQuantity = useCart((state) => state.updateQuantity);
+  const syncStock = useCart((state) => state.syncStock);
   const clearCart = useCart((state) => state.clearCart);
 
   const [fullName, setFullName] = useState("");
@@ -26,12 +27,39 @@ export default function CheckoutForm() {
   const [deliveryLocation, setDeliveryLocation] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [liveStockMap, setLiveStockMap] = useState<Record<string, number>>({});
   const [completedOrder, setCompletedOrder] = useState<{
     orderId: string;
     paymentReference?: string;
     totalAmount: number;
     paymentMethod: string;
   } | null>(null);
+
+  // Fetch live product stocks on mount to clamp any over-budget quantities
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchLiveStock() {
+      try {
+        const res = await fetch("/api/products");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.products && Array.isArray(data.products) && isMounted) {
+          const map: Record<string, number> = {};
+          data.products.forEach((p: { id: string; stockQuantity: number }) => {
+            map[p.id] = p.stockQuantity ?? 0;
+          });
+          setLiveStockMap(map);
+          syncStock(map);
+        }
+      } catch (e) {
+        console.error("Error checking live stock:", e);
+      }
+    }
+    fetchLiveStock();
+    return () => {
+      isMounted = false;
+    };
+  }, [syncStock]);
 
   // 1. Base Product Cart Subtotal
   const cartSubtotal = items.reduce((acc, item) => acc + Number(item.price) * item.quantity, 0);
@@ -71,6 +99,22 @@ export default function CheckoutForm() {
     if (items.length === 0) {
       setErrorMessage("Your cart is empty. Please add items before checking out.");
       return;
+    }
+
+    // Stock validation: Do not allow checkout if any item exceeds available stock
+    for (const item of items) {
+      const pId = item.productId || item.id;
+      const stock = liveStockMap[pId] ?? item.stockQuantity;
+      if (stock !== undefined && stock <= 0) {
+        setErrorMessage(`"${item.title}" is currently out of stock. Please remove it from your cart.`);
+        return;
+      }
+      if (stock !== undefined && item.quantity > stock) {
+        setErrorMessage(
+          `You cannot order ${item.quantity} of "${item.title}". Only ${stock} available in stock. Please adjust your quantity.`
+        );
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -412,21 +456,48 @@ export default function CheckoutForm() {
               <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
                 {items.map((item) => {
                   const itemOptions = item.customOptions || item.customData;
+                  const productId = item.productId || item.id;
+                  const currentStock = liveStockMap[productId] ?? item.stockQuantity;
+                  const isStockRestricted = currentStock !== undefined;
+                  const isMaxReached = isStockRestricted && item.quantity >= currentStock;
+                  const isOutOfStock = isStockRestricted && currentStock <= 0;
+
                   return (
                     <div
                       key={item.id}
-                      className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm"
+                      className={`bg-white border rounded-2xl p-4 space-y-2.5 shadow-sm transition ${
+                        isOutOfStock ? "border-red-300 bg-red-50/20" : "border-slate-200"
+                      }`}
                     >
                       <div className="flex justify-between items-start gap-2">
                         <div className="flex-1 min-w-0">
                           <h4 className="text-xs sm:text-sm font-black uppercase text-[#002147] truncate">
                             {item.title}
                           </h4>
-                          {item.type && (
-                            <p className="text-[10px] text-slate-400 capitalize">
-                              Category: {item.type}
-                            </p>
-                          )}
+                          <div className="flex items-center gap-2 mt-1">
+                            {item.type && (
+                              <p className="text-[10px] text-slate-400 capitalize">
+                                {item.type}
+                              </p>
+                            )}
+                            {isStockRestricted && (
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  isOutOfStock
+                                    ? "bg-red-100 text-red-700"
+                                    : isMaxReached
+                                    ? "bg-amber-100 text-amber-800"
+                                    : "bg-emerald-50 text-emerald-700"
+                                }`}
+                              >
+                                {isOutOfStock
+                                  ? "Out of Stock"
+                                  : isMaxReached
+                                  ? `Max in stock (${currentStock})`
+                                  : `${currentStock} available`}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <span className="text-xs sm:text-sm font-mono font-black text-[#002147] whitespace-nowrap">
                           GH₵ {(Number(item.price) * item.quantity).toFixed(2)}
@@ -449,9 +520,11 @@ export default function CheckoutForm() {
                           <button
                             type="button"
                             onClick={() =>
-                              item.quantity > 1 && updateQuantity(item.id, item.quantity - 1)
+                              item.quantity > 1 && updateQuantity(item.id, item.quantity - 1, currentStock)
                             }
-                            className="px-2.5 py-1 text-xs font-black text-slate-500 hover:bg-slate-200 transition"
+                            disabled={item.quantity <= 1}
+                            className="px-2.5 py-1 text-xs font-black text-slate-500 hover:bg-slate-200 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                            title="Decrease quantity"
                           >
                             -
                           </button>
@@ -460,8 +533,14 @@ export default function CheckoutForm() {
                           </span>
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="px-2.5 py-1 text-xs font-black text-slate-500 hover:bg-slate-200 transition"
+                            onClick={() => {
+                              if (!isMaxReached) {
+                                updateQuantity(item.id, item.quantity + 1, currentStock);
+                              }
+                            }}
+                            disabled={isMaxReached}
+                            className="px-2.5 py-1 text-xs font-black text-slate-500 hover:bg-slate-200 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                            title={isMaxReached ? `Only ${currentStock} in stock` : "Increase quantity"}
                           >
                             +
                           </button>
