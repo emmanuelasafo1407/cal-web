@@ -119,9 +119,9 @@ export default async function AdminPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 pb-12">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 pb-12 w-full overflow-x-hidden">
       {/* Clean White Admin Header */}
-      <header className="bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-10 py-4 mb-6 shadow-2xs">
+      <header className="bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-10 py-4 mb-5 shadow-2xs w-full">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#1E1B7A] flex items-center justify-center text-white font-black text-xs shrink-0">
@@ -140,7 +140,7 @@ export default async function AdminPage() {
           <Link
             href="/"
             target="_blank"
-            className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-[#1E1B7A] text-[#1E1B7A] hover:text-white font-bold text-xs px-4 py-2.5 rounded-full transition"
+            className="floating-chip inline-flex items-center gap-1.5 text-[#1E1B7A] hover:bg-[#1E1B7A] hover:text-white font-bold text-xs px-4 py-2.5"
           >
             <span>View Live Shop</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -148,7 +148,7 @@ export default async function AdminPage() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 w-full">
         <AdminTerminalTabs
           orders={formattedOrders}
           products={formattedProducts}
