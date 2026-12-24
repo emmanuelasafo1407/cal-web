@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { resolveProductImageUrl } from "@/lib/productUtils";
 import ProductDetailClient from "./ProductDetailClient";
 
 export const revalidate = 0;
@@ -23,15 +24,6 @@ export default async function ProductDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  let mainImage = "/shop-day.jpeg";
-  try {
-    const parsed = typeof product.imageUrls === "string" ? JSON.parse(product.imageUrls) : product.imageUrls;
-    if (Array.isArray(parsed) && parsed.length > 0) mainImage = parsed[0];
-    else if (typeof parsed === "string" && parsed.trim().length > 0) mainImage = parsed;
-  } catch {
-    mainImage = typeof product.imageUrls === "string" ? product.imageUrls : "/shop-day.jpeg";
-  }
-
   const formattedProduct = {
     id: product.id,
     title: product.title,
@@ -39,18 +31,19 @@ export default async function ProductDetailPage({ params }: PageProps) {
     price: Number(product.price),
     category: product.category,
     stockQuantity: product.stockQuantity,
-    imageUrl: mainImage,
+    imageUrl: resolveProductImageUrl(product.imageUrls),
     isCustomizable: product.isCustomizable || product.category.toLowerCase() === "apparel",
   };
 
   return (
-    <div className="min-h-screen bg-[#001124] text-white p-4 sm:p-6 lg:p-12">
-      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
-        <Link 
-          href="/products" 
-          className="inline-flex items-center gap-2 text-xs font-black uppercase text-[#D4AF37] hover:underline"
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 py-8 sm:py-12 px-4 sm:px-6 relative overflow-hidden">
+      <div className="absolute -top-20 -right-20 w-80 h-80 bg-indigo-100/50 rounded-full blur-3xl pointer-events-none" />
+      <div className="max-w-5xl mx-auto relative z-10 space-y-6">
+        <Link
+          href="/products"
+          className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-[#1E1B7A] text-[#1E1B7A] font-extrabold text-xs px-4 py-2.5 rounded-full shadow-xs transition btn-press"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Products
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Products
         </Link>
 
         <ProductDetailClient product={formattedProduct} />

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { X, ExternalLink, MessageCircle, Play } from "lucide-react";
+import { X, ExternalLink, MessageCircle, Play, ArrowRight } from "lucide-react";
 
 export interface PortfolioItem {
   id: string;
@@ -27,22 +27,23 @@ export default function PortfolioShowcase({ initialItems }: ShowcaseProps) {
   );
 
   return (
-    <div className="space-y-12">
-      {/* Portfolio Filter Controls Row */}
-      <div className="flex flex-wrap justify-center gap-3 backdrop-blur-xl bg-white/[0.02] border border-white/[0.08] p-3 rounded-2xl max-w-2xl mx-auto">
+    <div className="space-y-10">
+      {/* Floating White Filter Pills */}
+      <div className="inline-flex flex-wrap justify-center gap-2 bg-white border border-indigo-100/80 shadow-sm p-2 rounded-3xl sm:rounded-full mx-auto">
         {[
-          { id: "all", label: "Complete Showroom" },
+          { id: "all", label: "All Works" },
           { id: "graphics", label: "Graphic Design" },
           { id: "video", label: "Video Editing" },
-          { id: "stickers", label: "Laptop Skins (Before/After)" }
+          { id: "stickers", label: "Laptop Skins (Before/After)" },
         ].map((tab) => (
           <button
             key={tab.id}
+            type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition duration-300 ${
+            className={`px-4 sm:px-5 py-2 rounded-full text-xs font-extrabold transition duration-200 btn-press ${
               activeTab === tab.id
-                ? "bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] shadow-lg"
-                : "bg-white/[0.03] text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                ? "bg-[#1E1B7A] text-white shadow-md"
+                : "bg-transparent text-slate-600 hover:bg-orange-50 hover:text-[#FF6B1A]"
             }`}
           >
             {tab.label}
@@ -50,150 +51,213 @@ export default function PortfolioShowcase({ initialItems }: ShowcaseProps) {
         ))}
       </div>
 
-      {/* Grid Layout Cards Display */}
+      {/* Floating Portfolio Grid */}
       {filteredItems.length === 0 ? (
-        <div className="text-center py-20 backdrop-blur-xl bg-white/[0.01] border border-white/[0.05] rounded-3xl text-slate-500 text-xs font-black uppercase tracking-widest">
-          No portfolio show items posted here yet.
+        <div className="floating-card rounded-3xl text-center py-16 text-slate-500 text-xs font-bold uppercase tracking-widest">
+          No showroom items posted here yet.
         </div>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 text-left">
           {filteredItems.map((item) => (
             <div
               key={item.id}
               onClick={() => setSelectedItem(item)}
-              className="backdrop-blur-xl bg-white/[0.02] border border-white/[0.06] rounded-3xl p-5 shadow-2xl space-y-4 hover:border-[#D4AF37]/40 transition duration-300 group cursor-pointer hover:-translate-y-1"
+              className="floating-card rounded-[28px] p-4 space-y-4 group cursor-pointer flex flex-col justify-between"
             >
               {/* Media Preview */}
-              {item.category === "stickers" && item.imageUrlBefore ? (
-                <div className="grid grid-cols-2 gap-2 relative h-48 rounded-xl overflow-hidden">
-                  <div className="relative w-full h-full border-r border-black/40">
-                    <Image src={item.imageUrlBefore} alt="Before Wrap" fill className="object-cover group-hover:scale-105 transition duration-500" />
-                    <span className="absolute bottom-2 left-2 bg-black/70 text-white font-black text-[8px] uppercase px-1.5 py-0.5 rounded">Before</span>
-                  </div>
-                  <div className="relative w-full h-full">
-                    <Image src={item.imageUrlAfter} alt="After Wrap" fill className="object-cover group-hover:scale-105 transition duration-500" />
-                    <span className="absolute bottom-2 right-2 bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] font-black text-[8px] uppercase px-1.5 py-0.5 rounded">After</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="relative h-48 rounded-xl overflow-hidden bg-white/[0.01]">
-                  <Image src={item.imageUrlAfter} alt={item.title} fill className="object-cover group-hover:scale-105 transition duration-500" />
-                  {item.category === "video" && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition">
-                      <span className="text-3xl bg-white/20 backdrop-blur-md p-3 rounded-full shadow-lg">▶️</span>
+              <div className="space-y-4">
+                {item.category === "stickers" && item.imageUrlBefore ? (
+                  <div className="grid grid-cols-2 gap-2 relative h-48 rounded-2xl overflow-hidden bg-slate-100">
+                    <div className="relative w-full h-full">
+                      <Image
+                        src={item.imageUrlBefore}
+                        alt="Before Wrap"
+                        fill
+                        className="object-cover group-hover:scale-105 transition duration-500"
+                      />
+                      <span className="absolute bottom-2 left-2 bg-slate-900/80 text-white font-black text-[9px] uppercase px-2 py-0.5 rounded-full">
+                        Before
+                      </span>
                     </div>
+                    <div className="relative w-full h-full">
+                      <Image
+                        src={item.imageUrlAfter}
+                        alt="After Wrap"
+                        fill
+                        className="object-cover group-hover:scale-105 transition duration-500"
+                      />
+                      <span className="absolute bottom-2 right-2 bg-[#FF6B1A] text-white font-black text-[9px] uppercase px-2 py-0.5 rounded-full">
+                        After
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative h-48 rounded-2xl overflow-hidden bg-slate-100 border border-slate-100">
+                    <Image
+                      src={item.imageUrlAfter}
+                      alt={item.title}
+                      fill
+                      className="object-cover group-hover:scale-105 transition duration-500"
+                    />
+                    {item.category === "video" && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-slate-900/30 group-hover:bg-slate-900/15 transition">
+                        <span className="w-12 h-12 rounded-full bg-white/95 text-[#1E1B7A] shadow-lg flex items-center justify-center">
+                          <Play className="w-5 h-5 fill-current ml-0.5" />
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div>
+                  <span
+                    className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
+                      item.category === "stickers"
+                        ? "bg-sky-50 text-sky-700 border-sky-200"
+                        : item.category === "video"
+                        ? "bg-orange-50 text-[#FF6B1A] border-orange-200"
+                        : "bg-violet-50 text-violet-700 border-violet-200"
+                    }`}
+                  >
+                    {item.category === "stickers"
+                      ? "Laptop Skin Wrap"
+                      : item.category === "video"
+                      ? "Video Project"
+                      : "Graphic Design"}
+                  </span>
+                  <h4 className="text-base font-black text-[#1E1B7A] mt-2 group-hover:text-[#FF6B1A] transition">
+                    {item.title}
+                  </h4>
+                  {item.description && (
+                    <p className="text-slate-500 text-xs leading-relaxed line-clamp-2 mt-1">
+                      {item.description}
+                    </p>
                   )}
                 </div>
-              )}
-
-              {/* Card Meta Content */}
-              <div>
-                <span className="text-[8px] font-black uppercase tracking-widest text-[#D4AF37] bg-[#D4AF37]/10 px-2 py-0.5 rounded border border-[#D4AF37]/20">
-                  {item.category === "stickers" ? "Laptop Skin Wrap" : item.category === "video" ? "Video Editing Post" : "Graphic Concept"}
-                </span>
-                <h4 className="text-base font-black text-white uppercase tracking-tight mt-2 group-hover:text-[#D4AF37] transition duration-300">
-                  {item.title}
-                </h4>
-                {item.description && (
-                  <p className="text-slate-400 text-xs font-medium leading-relaxed line-clamp-2 mt-1">
-                    {item.description}
-                  </p>
-                )}
               </div>
 
-              <div className="pt-2 border-t border-white/[0.05] flex justify-between items-center text-[10px] text-slate-500 uppercase font-black">
-                <span>View Full Details</span>
-                <span className="text-[#D4AF37] group-hover:translate-x-1 transition">→</span>
+              <div className="pt-3 border-t border-slate-100 flex justify-between items-center text-[11px] font-extrabold text-[#1E1B7A]">
+                <span>View Project</span>
+                <span className="w-7 h-7 rounded-full bg-indigo-50 group-hover:bg-[#FF6B1A] group-hover:text-white flex items-center justify-center transition">
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* FULL VIEW LIGHTBOX MODAL */}
+      {/* Bright White Lightbox Modal */}
       {selectedItem && (
-        <div 
-          onClick={() => setSelectedItem(null)} 
-          className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 md:p-8 animate-fadeIn"
+        <div
+          onClick={() => setSelectedItem(null)}
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 md:p-8 animate-fade-in"
         >
-          <div 
-            onClick={(e) => e.stopPropagation()} 
-            className="bg-[#001124] border border-white/10 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-6 p-6 md:p-8 relative text-left"
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white border border-indigo-100 rounded-[32px] max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-6 p-6 md:p-8 relative text-left animate-scale-in"
           >
-            {/* Close Button */}
-            <button 
+            <button
+              type="button"
               onClick={() => setSelectedItem(null)}
-              className="absolute top-6 right-6 p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition"
+              className="absolute top-6 right-6 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* Modal Header */}
             <div>
-              <span className="text-[9px] font-black uppercase tracking-widest text-[#D4AF37] bg-[#D4AF37]/10 px-3 py-1 rounded-full border border-[#D4AF37]/20">
-                {selectedItem.category === "stickers" ? "Laptop Skin Wrap" : selectedItem.category === "video" ? "Video Production" : "Graphic Design"}
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-violet-700 bg-violet-50 px-3 py-1 rounded-full border border-violet-200">
+                {selectedItem.category === "stickers"
+                  ? "Laptop Skin Wrap"
+                  : selectedItem.category === "video"
+                  ? "Video Production"
+                  : "Graphic Design"}
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight mt-3">
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1E1B7A] tracking-tight mt-3">
                 {selectedItem.title}
               </h2>
             </div>
 
-            {/* Media Presentation */}
             {selectedItem.category === "stickers" && selectedItem.imageUrlBefore ? (
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-400">Before Wrap / Decal</span>
-                  <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/10">
-                    <Image src={selectedItem.imageUrlBefore} alt="Before wrap" fill className="object-contain bg-black/50" />
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    Before Wrap
+                  </span>
+                  <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                    <Image
+                      src={selectedItem.imageUrlBefore}
+                      alt="Before wrap"
+                      fill
+                      className="object-contain"
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-[#D4AF37]">After Custom Wrap</span>
-                  <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#D4AF37]/30">
-                    <Image src={selectedItem.imageUrlAfter} alt="After wrap" fill className="object-contain bg-black/50" />
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#FF6B1A]">
+                    After Custom Wrap
+                  </span>
+                  <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-orange-200 bg-slate-50">
+                    <Image
+                      src={selectedItem.imageUrlAfter}
+                      alt="After wrap"
+                      fill
+                      className="object-contain"
+                    />
                   </div>
                 </div>
               </div>
             ) : selectedItem.category === "video" && selectedItem.videoUrl ? (
-              <div className="space-y-4">
-                <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
-                  <video src={selectedItem.videoUrl} controls autoPlay className="w-full h-full object-contain" />
-                </div>
+              <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
+                <video
+                  src={selectedItem.videoUrl}
+                  controls
+                  autoPlay
+                  className="w-full h-full object-contain"
+                />
               </div>
             ) : (
-              <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl overflow-hidden bg-black/50 border border-white/10">
-                <Image src={selectedItem.imageUrlAfter} alt={selectedItem.title} fill className="object-contain" priority />
+              <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl overflow-hidden bg-slate-50 border border-slate-200">
+                <Image
+                  src={selectedItem.imageUrlAfter}
+                  alt={selectedItem.title}
+                  fill
+                  className="object-contain"
+                  priority
+                />
               </div>
             )}
 
-            {/* Full Information & Details */}
             {selectedItem.description && (
-              <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-wider text-[#D4AF37]">Project Overview & Scope</p>
-                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line font-medium">
+              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-1.5">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#FF6B1A]">
+                  Project Overview
+                </p>
+                <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                   {selectedItem.description}
                 </p>
               </div>
             )}
 
-            {/* Inquiry / Action Footer */}
-            <div className="pt-2 flex flex-wrap justify-between items-center gap-4 border-t border-white/[0.06]">
-              <a 
-                href={selectedItem.imageUrlAfter} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1.5 transition"
+            <div className="pt-3 flex flex-wrap justify-between items-center gap-4 border-t border-slate-100">
+              <a
+                href={selectedItem.imageUrlAfter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold text-slate-500 hover:text-[#1E1B7A] flex items-center gap-1.5 transition"
               >
-                <ExternalLink className="w-3.5 h-3.5" /> Open Full Resolution Media
+                <ExternalLink className="w-3.5 h-3.5" /> Open Full Image
               </a>
 
               <a
-                href={`https://wa.me/233557334886?text=Hello%20Constant%20A.%20Liberty%20Ventures,%20I'm%20interested%20in%20a%20project%20similar%20to%20"${encodeURIComponent(selectedItem.title)}"!`}
+                href={`https://wa.me/233557334886?text=Hello%20Constant%20A.%20Liberty%20Ventures,%20I'm%20interested%20in%20a%20project%20similar%20to%20"${encodeURIComponent(
+                  selectedItem.title
+                )}"!`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] font-black text-xs uppercase px-6 py-3.5 rounded-xl hover:opacity-90 transition flex items-center gap-2 shadow-lg"
+                className="bg-gradient-to-r from-[#1E1B7A] to-[#4F46E5] hover:from-[#FF6B1A] hover:to-[#F59E0B] text-white font-extrabold text-xs uppercase px-6 py-3.5 rounded-full shadow-md transition flex items-center gap-2 btn-press"
               >
-                <MessageCircle className="w-4 h-4" /> Request Similar Project On WhatsApp
+                <MessageCircle className="w-4 h-4" /> Request Similar Design
               </a>
             </div>
           </div>

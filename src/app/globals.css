@@ -1,9 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-blue: #002147;   /* Storefront Base Navy */
-  --color-brand-gold: #D4AF37;   /* Premium Metallic Accent */
-  --color-brand-slate: #0f172a;  /* Charcoal Trim Background */
+  --color-brand-white: #ffffff;
+  --color-brand-indigo: #1e1b7a;
+  --color-brand-orange: #ff6b1a;
+  --color-brand-violet: #6d28d9;
+  --color-brand-mint: #059669;
+  --color-brand-sky: #0284c7;
+  --color-brand-gold: #f59e0b;
 }
 
 html {
@@ -11,14 +15,14 @@ html {
 }
 
 body {
-  background-color: #f8fafc;
+  background-color: #ffffff;
   color: #0f172a;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* Animations & Transitions */
+/* Smooth E-Commerce Animations */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -33,7 +37,7 @@ body {
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -44,7 +48,7 @@ body {
 @keyframes scaleIn {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
@@ -53,32 +57,34 @@ body {
 }
 
 @keyframes floatSoft {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-7px);
   }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.35s ease-out forwards;
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+@keyframes floatReverse {
+  0%,
+  100% {
+    transform: translateY(0px);
   }
   50% {
-    box-shadow: 0 0 25px rgba(212, 175, 55, 0.45);
+    transform: translateY(6px);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(0.75);
+  }
+  50% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
@@ -91,46 +97,62 @@ body {
   }
 }
 
-@keyframes badgePop {
-  0% {
-    transform: scale(0.8);
-  }
-  50% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out forwards;
 }
 
-.animate-pulse-glow {
-  animation: pulseGlow 2.5s ease-in-out infinite;
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-shimmer {
-  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
+.animate-scale-in {
+  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float {
+  animation: floatSoft 4.5s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatReverse 5.5s ease-in-out infinite;
 }
 
 .animate-badge-pop {
   animation: badgePop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* Interactive Card & Button Enhancements */
-.card-hover {
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.2s infinite;
 }
 
-.card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px -10px rgba(0, 33, 71, 0.15);
+/* Floating Card System */
+.floating-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(30, 27, 122, 0.08);
+  box-shadow: 0 12px 38px -12px rgba(30, 27, 122, 0.1),
+    0 4px 12px -4px rgba(15, 23, 42, 0.04);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.32s ease;
+}
+
+.floating-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 24px 54px -14px rgba(30, 27, 122, 0.16),
+    0 8px 20px -6px rgba(255, 107, 26, 0.08);
+  border-color: rgba(255, 107, 26, 0.25);
 }
 
 .btn-press {
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.18s ease;
 }
 
 .btn-press:active {
-  transform: scale(0.98);
+  transform: scale(0.96);
 }

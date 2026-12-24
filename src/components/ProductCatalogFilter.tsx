@@ -1,27 +1,45 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
+import { Search, ArrowRight, AlertTriangle, Sparkles, Package } from "lucide-react";
+import { resolveProductImageUrl, getCategoryMeta } from "@/lib/productUtils";
 
-interface ProductRow {
+export interface CatalogProductRow {
   id: string;
   title: string;
   description: string;
   price: number;
   stockQuantity: number;
   category: string;
-  imageUrls: string;
+  imageUrl: string;
   isCustomizable: boolean;
 }
 
 interface FilterProps {
-  initialProducts: ProductRow[];
+  initialProducts: CatalogProductRow[];
+  initialCategory?: string;
 }
 
-export default function ProductCatalogFilter({ initialProducts }: FilterProps) {
+export default function ProductCatalogFilter({
+  initialProducts,
+  initialCategory = "all",
+}: FilterProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState(
+    initialCategory.toLowerCase() || "all"
+  );
+
+  const categories = [
+    { id: "all", label: "All Products" },
+    { id: "hardware", label: "Phones & Gadgets" },
+    { id: "electronics", label: "Accessories" },
+    { id: "acoustics", label: "Sound Systems" },
+    { id: "lighting", label: "LED Lighting" },
+    { id: "apparel", label: "Custom Jerseys" },
+    { id: "fabrics", label: "Fabrics" },
+  ];
 
   const filteredProducts = initialProducts.filter((p) => {
     const matchesSearch =
@@ -32,141 +50,182 @@ export default function ProductCatalogFilter({ initialProducts }: FilterProps) {
     return matchesSearch && matchesCategory;
   });
 
-  // Helper mapping to transform raw category database tokens into premium readable badges
-  const getCategoryLabel = (category: string) => {
-    const maps: Record<string, string> = {
-      hardware: "Phones & Devices",
-      electronics: "Accessories & Chargers",
-      acoustics: "Sound Systems",
-      lighting: "Smart LED Lighting",
-      apparel: "Custom Jerseys",
-      fabrics: "Corporate Fabrics"
-    };
-    return maps[category.toLowerCase()] || category;
-  };
-
   return (
-    <div className="space-y-12">
-      
-      {/* Search & Glassmorphism Filter Controls Card */}
-      <div className="backdrop-blur-xl bg-white/[0.02] border border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-[0_0_50px_rgba(0,0,0,0.3)] space-y-6">
+    <div className="space-y-8 sm:space-y-10">
+      {/* Floating White Search & Category Pill Card */}
+      <div className="floating-card rounded-3xl p-4 sm:p-6 space-y-4">
         <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search our premium inventory assets by title name, brands, or tech specifications..."
+            placeholder="Search phones, chargers, LED bulbs, jerseys..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl pl-6 pr-12 py-4 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-[#D4AF37] focus:bg-white/[0.05] transition duration-300"
+            className="w-full bg-slate-50 border border-slate-200/80 rounded-2xl pl-11 pr-4 py-3.5 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1E1B7A] focus:bg-white transition"
           />
-          <span className="absolute right-5 top-4.5 text-slate-400 text-sm">🔍</span>
         </div>
 
-        {/* Categories Selector Tabs Row */}
-        <div className="flex flex-wrap gap-2 pt-4 border-t border-white/[0.05]">
-          {[
-            { id: "all", label: "All Assets" },
-            { id: "hardware", label: "Phones & Devices" },
-            { id: "electronics", label: "Accessories & Chargers" },
-            { id: "acoustics", label: "Sound Systems" },
-            { id: "lighting", label: "LED Lighting" },
-            { id: "apparel", label: "Custom Jerseys" },
-            { id: "fabrics", label: "Wear Fabrics" }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setSelectedCategory(tab.id)}
-              className={`px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition duration-300 transform active:scale-95 ${
-                selectedCategory === tab.id
-                  ? "bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] shadow-lg shadow-[#D4AF37]/10 font-black border border-[#D4AF37]/20"
-                  : "bg-white/[0.03] text-slate-400 border border-white/[0.05] hover:bg-white/[0.06] hover:text-white"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Scrollable Category Filter Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {categories.map((tab) => {
+            const active = selectedCategory === tab.id;
+            const count =
+              tab.id === "all"
+                ? initialProducts.length
+                : initialProducts.filter((p) => p.category.toLowerCase() === tab.id).length;
+
+            if (tab.id !== "all" && count === 0) return null;
+
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSelectedCategory(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-all duration-200 btn-press ${
+                  active
+                    ? "bg-[#1E1B7A] text-white shadow-md shadow-indigo-900/20"
+                    : "bg-slate-100/90 text-slate-600 hover:bg-orange-50 hover:text-[#FF6B1A]"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                    active ? "bg-white/20 text-white" : "bg-white text-slate-500"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Catalog Display Grid Matrix */}
+      {/* 2-Sided Floating Grid of Products */}
       {filteredProducts.length === 0 ? (
-        <div className="text-center py-24 backdrop-blur-xl bg-white/[0.01] border border-white/[0.05] rounded-3xl space-y-3">
-          <span className="text-4xl block">📦</span>
-          <p className="text-xs font-black uppercase tracking-widest text-slate-500">
-            No matching commercial inventory units found.
+        <div className="floating-card rounded-3xl text-center py-16 px-4 space-y-3">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-[#1E1B7A] flex items-center justify-center">
+            <Package className="w-7 h-7" />
+          </div>
+          <h3 className="text-base font-black text-[#1E1B7A]">No Matching Products Found</h3>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            Try clearing your search or selecting another category pill above.
           </p>
+          {selectedCategory !== "all" || searchQuery ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("all");
+                setSearchQuery("");
+              }}
+              className="inline-flex items-center gap-1.5 bg-[#FF6B1A] text-white text-xs font-extrabold px-5 py-2.5 rounded-full shadow-sm hover:opacity-90 transition"
+            >
+              Show All Products
+            </button>
+          ) : null}
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-6">
           {filteredProducts.map((product) => {
-            const rawImg = product.imageUrls;
-            let validImg = "/shop-day.jpeg";
-
-            if (rawImg && typeof rawImg === "string" && rawImg.trim() !== "" && rawImg !== "undefined" && rawImg !== "null") {
-              const cleaned = rawImg.trim();
-              validImg = cleaned.startsWith("/") || cleaned.startsWith("http") ? cleaned : `/${cleaned}`;
-            }
+            const validImg = resolveProductImageUrl(product.imageUrl);
+            const isOutOfStock = product.stockQuantity <= 0;
+            const meta = getCategoryMeta(product.category);
 
             return (
-              <div
+              <Link
                 key={product.id}
-                className="backdrop-blur-xl bg-white/[0.02] border border-white/[0.06] rounded-3xl overflow-hidden shadow-2xl hover:border-[#D4AF37]/40 transition-all duration-300 flex flex-col justify-between group hover:shadow-[0_12px_40px_rgba(212,175,55,0.08)] hover:-translate-y-1.5"
+                href={`/products/${product.id}`}
+                className={`floating-card rounded-3xl p-3 sm:p-4 flex flex-col md:flex-row gap-3.5 sm:gap-5 group ${
+                  isOutOfStock ? "opacity-80" : ""
+                }`}
               >
-                {/* Product Image Section */}
-                <div className="relative w-full h-56 bg-white/[0.01] overflow-hidden border-b border-white/[0.04]">
+                {/* Left Side: Floating Product Visual */}
+                <div className="relative w-full md:w-44 aspect-square md:aspect-auto md:h-44 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
                   <Image
                     src={validImg}
-                    alt={product.title || "Catalog Stock"}
+                    alt={product.title || "Product"}
                     fill
-                    sizes="(max-w-7xl) 25vw, 33vw"
-                    className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"
+                    unoptimized
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  {product.isCustomizable && (
-                    <span className="absolute top-3 right-3 bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] text-[8px] font-black uppercase tracking-widest px-2.5 py-1 rounded-md shadow-lg border border-white/10 animate-pulse">
-                      Print Ready
+
+                  {product.isCustomizable && !isOutOfStock && (
+                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-gradient-to-r from-[#FF6B1A] to-[#F59E0B] text-white text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full shadow">
+                      <Sparkles className="w-2.5 h-2.5" /> Custom Print
                     </span>
                   )}
-                  {product.stockQuantity <= 0 ? (
-                    <span className="absolute bottom-3 left-3 bg-red-600/90 backdrop-blur-md text-white text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow">
-                      Out of Stock
-                    </span>
-                  ) : product.stockQuantity <= 3 ? (
-                    <span className="absolute bottom-3 left-3 bg-amber-600/90 backdrop-blur-md text-white text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow">
-                      Only {product.stockQuantity} Left
-                    </span>
-                  ) : null}
+
+                  {isOutOfStock && (
+                    <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] flex items-center justify-center p-2">
+                      <span className="bg-red-50 text-red-600 border border-red-200 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" /> Out of Stock
+                      </span>
+                    </div>
+                  )}
                 </div>
 
-                {/* Details Section */}
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-6">
-                  <div>
-                    <span className="text-[9px] font-black uppercase tracking-widest text-[#D4AF37] bg-[#D4AF37]/5 px-2 py-0.5 rounded border border-[#D4AF37]/10">
-                      {getCategoryLabel(product.category)}
-                    </span>
-                    <h3 className="text-base font-black text-white uppercase tracking-tight mt-3 mb-1.5 line-clamp-1 group-hover:text-[#D4AF37] transition duration-300">
+                {/* Right Side: Organized Details, Stock & Price */}
+                <div className="flex-1 flex flex-col justify-between min-w-0 py-0.5">
+                  <div className="space-y-1.5 sm:space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span
+                        className={`text-[9px] sm:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${meta.badgeBg} ${meta.badgeText}`}
+                      >
+                        {meta.label}
+                      </span>
+
+                      <span
+                        className={`text-[10px] font-bold ${
+                          isOutOfStock
+                            ? "text-red-500"
+                            : product.stockQuantity <= 3
+                            ? "text-amber-600"
+                            : "text-emerald-600"
+                        }`}
+                      >
+                        {isOutOfStock
+                          ? "Out of stock"
+                          : product.stockQuantity <= 3
+                          ? `Only ${product.stockQuantity} left`
+                          : `${product.stockQuantity} in stock`}
+                      </span>
+                    </div>
+
+                    <h3 className="text-xs sm:text-base font-black text-[#1E1B7A] group-hover:text-[#FF6B1A] transition line-clamp-2 leading-snug">
                       {product.title}
                     </h3>
-                    <p className="text-slate-400 text-xs font-medium line-clamp-2 leading-relaxed">
-                      {product.description || "Premium retail inventory catalog specification option."}
+
+                    <p className="hidden sm:line-clamp-2 text-xs text-slate-500 leading-relaxed">
+                      {product.description || "Quality retail item ready for pickup or delivery."}
                     </p>
                   </div>
 
-                  {/* Footer Pricing & Interactive Button block */}
-                  <div className="flex items-center justify-between pt-4 border-t border-white/[0.05]">
-                    <div className="flex flex-col">
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-wider">Unit Price</span>
-                      <span className="text-base font-mono font-black text-white tracking-tight">
+                  {/* Footer Price + Action Pill */}
+                  <div className="flex items-center justify-between gap-2 pt-3 mt-2 border-t border-slate-100">
+                    <div>
+                      <span className="text-[9px] font-bold uppercase text-slate-400 block">
+                        Price
+                      </span>
+                      <span className="text-sm sm:text-lg font-mono font-black text-[#1E1B7A]">
                         GH₵ {Number(product.price).toFixed(2)}
                       </span>
                     </div>
-                    <Link
-                      href={`/products/${product.id}`}
-                      className="bg-white text-[#002147] font-black text-[9px] uppercase tracking-widest px-4 py-3 rounded-xl hover:bg-gradient-to-r hover:from-[#D4AF37] hover:to-[#F3CD59] hover:text-[#002147] transition-all duration-300 shadow-md hover:shadow-[#D4AF37]/25 transform active:scale-95 hover:scale-105"
+
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] sm:text-xs font-extrabold px-3 sm:px-4 py-2 rounded-full transition ${
+                        isOutOfStock
+                          ? "bg-slate-100 text-slate-400"
+                          : "bg-[#1E1B7A] text-white group-hover:bg-[#FF6B1A] shadow-sm"
+                      }`}
                     >
-                      Configure
-                    </Link>
+                      <span className="hidden sm:inline">
+                        {isOutOfStock ? "Sold Out" : product.isCustomizable ? "Customize" : "Order"}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

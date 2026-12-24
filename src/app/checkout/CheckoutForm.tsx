@@ -5,6 +5,11 @@ import { useCart } from "@/store/useCart";
 import { usePaystackPayment } from "react-paystack";
 import { CheckCircle2, ShoppingBag, ShieldCheck, ArrowLeft, MessageCircle } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
+
+function createOrderReference() {
+  return `CAL-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+}
 
 interface PaystackSuccessResponse {
   reference: string;
@@ -69,8 +74,9 @@ export default function CheckoutForm() {
           syncStock(idMap);
 
           // Auto-clamp any items in the cart exceeding stock right now
+          const currentItems = useCart.getState().items;
           let adjusted = false;
-          items.forEach((item) => {
+          currentItems.forEach((item) => {
             const cleanId = getCleanProductId(item);
             const liveStock =
               idMap[cleanId] ??
@@ -78,9 +84,8 @@ export default function CheckoutForm() {
               titleMap[item.title?.trim().toLowerCase()] ??
               item.stockQuantity;
 
-            if (liveStock !== undefined && item.quantity > liveStock) {
-              const clamped = Math.max(1, liveStock);
-              updateQuantity(item.id, clamped, liveStock);
+            if (liveStock !== undefined && item.quantity > liveStock && liveStock > 0) {
+              updateQuantity(item.id, liveStock, liveStock);
               adjusted = true;
             }
           });
@@ -99,7 +104,7 @@ export default function CheckoutForm() {
     return () => {
       isMounted = false;
     };
-  }, [items, syncStock, updateQuantity]);
+  }, [syncStock, updateQuantity]);
 
   // Transparent Subtotal: Customer pays ONLY the exact item price (No annoying processing fees added)
   const cartSubtotal = items.reduce((acc, item) => acc + Number(item.price) * item.quantity, 0);
@@ -201,7 +206,7 @@ export default function CheckoutForm() {
         setIsSubmitting(false);
       }
     } else {
-      const generatedRef = `CAL-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const generatedRef = createOrderReference();
 
       const dynamicConfig = {
         reference: generatedRef,
@@ -340,16 +345,16 @@ export default function CheckoutForm() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 text-[#002147] animate-fade-in-up">
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         {/* Left Side: Order Form */}
-        <div className="lg:col-span-7 bg-white border border-slate-100 shadow-xl rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-7 floating-card rounded-[32px] p-6 sm:p-8 space-y-6">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">
-              Step 1 of 1
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#002147]">
+            <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#FF6B1A] bg-orange-50 px-3 py-1 rounded-full">
+              Fast &amp; Secure Checkout
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-[#1E1B7A] mt-2">
               Checkout Details
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Please enter your contact details and choose how you want to pay.
+              Enter your contact information and choose how you would like to pay.
             </p>
           </div>
 
@@ -432,10 +437,10 @@ export default function CheckoutForm() {
                 <button
                   type="button"
                   onClick={() => setSettlementMode("online")}
-                  className={`py-3.5 px-4 rounded-xl text-xs font-black uppercase border transition flex items-center justify-center gap-2 ${
+                  className={`py-3.5 px-4 rounded-2xl text-xs font-extrabold uppercase border transition flex items-center justify-center gap-2 btn-press ${
                     settlementMode === "online"
-                      ? "bg-[#002147] text-white border-[#002147] shadow-md"
-                      : "bg-slate-50 border-slate-200 text-[#002147] hover:border-[#002147]"
+                      ? "bg-[#1E1B7A] text-white border-[#1E1B7A] shadow-md"
+                      : "bg-slate-50 border-slate-200 text-[#1E1B7A] hover:border-[#1E1B7A]"
                   }`}
                 >
                   <span>💳</span> Pay Online (MoMo / Card)
@@ -443,10 +448,10 @@ export default function CheckoutForm() {
                 <button
                   type="button"
                   onClick={() => setSettlementMode("delivery")}
-                  className={`py-3.5 px-4 rounded-xl text-xs font-black uppercase border transition flex items-center justify-center gap-2 ${
+                  className={`py-3.5 px-4 rounded-2xl text-xs font-extrabold uppercase border transition flex items-center justify-center gap-2 btn-press ${
                     settlementMode === "delivery"
-                      ? "bg-[#002147] text-white border-[#002147] shadow-md"
-                      : "bg-slate-50 border-slate-200 text-[#002147] hover:border-[#002147]"
+                      ? "bg-[#1E1B7A] text-white border-[#1E1B7A] shadow-md"
+                      : "bg-slate-50 border-slate-200 text-[#1E1B7A] hover:border-[#1E1B7A]"
                   }`}
                 >
                   <span>🚚</span> Pay on Delivery
@@ -457,7 +462,7 @@ export default function CheckoutForm() {
             <button
               type="submit"
               disabled={isSubmitting || items.length === 0}
-              className="w-full bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] font-black text-xs sm:text-sm uppercase tracking-wider py-4 rounded-xl disabled:opacity-50 transition shadow-lg hover:opacity-95"
+              className="w-full bg-gradient-to-r from-[#FF6B1A] to-[#F59E0B] text-white font-black text-xs sm:text-sm uppercase tracking-wider py-4 rounded-full disabled:opacity-50 transition shadow-lg shadow-orange-500/25 hover:opacity-95 btn-press"
             >
               {isSubmitting
                 ? "Processing your order..."
@@ -467,17 +472,17 @@ export default function CheckoutForm() {
             </button>
 
             <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 font-medium pt-2">
-              <ShieldCheck className="w-4 h-4 text-green-600" />
-              <span>Protected by Paystack Ghana & 256-bit SSL Security</span>
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span>Protected by Paystack Ghana &amp; 256-bit SSL Security</span>
             </div>
           </form>
         </div>
 
         {/* Right Side: Cart Summary */}
-        <div className="lg:col-span-5 bg-slate-50 rounded-3xl p-6 sm:p-7 border border-slate-200/80 space-y-6">
-          <div className="flex items-center justify-between border-b pb-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 text-[#D4AF37]" /> Your Order Summary
+        <div className="lg:col-span-5 floating-card rounded-[32px] p-6 sm:p-7 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1E1B7A] flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4 text-[#FF6B1A]" /> Your Order Summary
             </h3>
             <span className="text-xs font-bold text-slate-400">
               {items.length} item{items.length !== 1 ? "s" : ""}
@@ -518,10 +523,12 @@ export default function CheckoutForm() {
                       <div className="flex justify-between items-start gap-3">
                         {item.imageUrl && (
                           <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 relative">
-                            <img
+                            <Image
                               src={item.imageUrl}
                               alt={item.title}
-                              className="w-full h-full object-cover"
+                              fill
+                              unoptimized
+                              className="object-cover"
                             />
                           </div>
                         )}
