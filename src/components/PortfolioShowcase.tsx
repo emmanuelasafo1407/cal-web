@@ -45,9 +45,9 @@ export default function PortfolioShowcase({ initialItems }: ShowcaseProps) {
 
   return (
     <div className="space-y-8">
-      {/* Clean Solid White Filter Pills */}
+      {/* Clean Floating Filter Cards */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
-        <div className="inline-flex flex-wrap justify-center gap-2 bg-white border border-slate-200 shadow-xs p-1.5 rounded-3xl sm:rounded-full">
+        <div className="inline-flex flex-wrap justify-center gap-2.5 mx-auto">
           {[
             { id: "all", label: "All Works" },
             { id: "graphics", label: "Graphic Design" },
@@ -58,10 +58,10 @@ export default function PortfolioShowcase({ initialItems }: ShowcaseProps) {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 sm:px-5 py-2 rounded-full text-xs font-bold transition btn-press ${
+              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold transition btn-press ${
                 activeTab === tab.id
-                  ? "bg-[#1E1B7A] text-white"
-                  : "bg-transparent text-slate-600 hover:bg-slate-100 hover:text-[#1E1B7A]"
+                  ? "bg-[#1E1B7A] text-white shadow-[0_6px_16px_-6px_rgba(30,27,122,0.45)]"
+                  : "floating-chip text-slate-700 hover:text-[#1E1B7A]"
               }`}
             >
               {tab.label}
@@ -135,14 +135,23 @@ export default function PortfolioShowcase({ initialItems }: ShowcaseProps) {
 
                   <div>
                     <span
-                      className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      className={`floating-chip inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 ${
                         item.category === "stickers"
-                          ? "bg-sky-50 text-sky-700 border-sky-200"
+                          ? "text-sky-700"
                           : item.category === "video"
-                          ? "bg-orange-50 text-[#FF6B1A] border-orange-200"
-                          : "bg-violet-50 text-violet-700 border-violet-200"
+                          ? "text-[#FF6B1A]"
+                          : "text-violet-700"
                       }`}
                     >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          item.category === "stickers"
+                            ? "bg-sky-600"
+                            : item.category === "video"
+                            ? "bg-[#FF6B1A]"
+                            : "bg-violet-600"
+                        }`}
+                      />
                       {item.category === "stickers"
                         ? "Laptop Skin"
                         : item.category === "video"
@@ -191,7 +200,7 @@ export default function PortfolioShowcase({ initialItems }: ShowcaseProps) {
             </button>
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-violet-700 bg-violet-50 px-3 py-1 rounded-full border border-violet-200">
+              <span className="floating-chip inline-block text-[10px] font-extrabold uppercase tracking-wider text-violet-700 px-3 py-1.5">
                 {selectedItem.category === "stickers"
                   ? "Laptop Skin"
                   : selectedItem.category === "video"

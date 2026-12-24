@@ -14,7 +14,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
       {!isAdminRoute && <NavBar />}
       <main className="grow">{children}</main>
       {!isAdminRoute && (
-        <footer className="bg-white border-t border-slate-200 pt-12 pb-8 px-4 sm:px-6 text-slate-600">
+        <footer className="bg-[#F8FAFC] border-t border-slate-200 pt-12 pb-8 px-4 sm:px-6 text-slate-600">
           <div className="max-w-7xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="sm:col-span-2 lg:col-span-1 space-y-2.5">
               <div className="flex items-center gap-2.5">
@@ -67,7 +67,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#1E1B7A]">
                 Shop Location
               </h4>
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1">
+              <div className="floating-card rounded-2xl p-4 space-y-1">
                 <p className="text-xs font-bold text-[#1E1B7A] flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-[#FF6B1A] shrink-0" />
                   Off Likpe Road Bungalow
@@ -80,27 +80,29 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#1E1B7A]">
                 Contact Us
               </h4>
-              <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4 space-y-2.5">
+              <div className="floating-card rounded-2xl p-4 space-y-3">
                 <a
                   href="tel:0544208963"
-                  className="flex items-center gap-2 text-sm font-mono font-black text-[#1E1B7A] hover:text-[#FF6B1A] transition"
+                  className="floating-chip inline-flex items-center gap-2 text-sm font-mono font-black text-[#1E1B7A] hover:text-[#FF6B1A] px-3.5 py-2"
                 >
                   <PhoneCall className="w-4 h-4 text-[#FF6B1A]" />
-                  0544208963
+                  <span>0544208963</span>
                 </a>
-                <a
-                  href="https://wa.me/233544208963"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-full transition"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" /> Chat on WhatsApp
-                </a>
+                <div>
+                  <a
+                    href="https://wa.me/233544208963"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" /> Chat on WhatsApp
+                  </a>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="max-w-7xl mx-auto mt-10 pt-6 border-t border-slate-100 text-center text-[11px] text-slate-400">
+          <div className="max-w-7xl mx-auto mt-10 pt-6 border-t border-slate-200 text-center text-[11px] text-slate-400">
             &copy; {new Date().getFullYear()} Constant A. Liberty Ventures. All Rights Reserved.
           </div>
         </footer>

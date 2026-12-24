@@ -65,8 +65,8 @@ export default function ProductCatalogFilter({
           />
         </div>
 
-        {/* Scrollable Category Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {/* Scrollable Floating Category Cards */}
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-0.5">
           {categories.map((tab) => {
             const active = selectedCategory === tab.id;
             const count =
@@ -81,16 +81,16 @@ export default function ProductCatalogFilter({
                 key={tab.id}
                 type="button"
                 onClick={() => setSelectedCategory(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-all duration-200 btn-press ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all duration-200 btn-press ${
                   active
-                    ? "bg-[#1E1B7A] text-white shadow-md shadow-indigo-900/20"
-                    : "bg-slate-100/90 text-slate-600 hover:bg-orange-50 hover:text-[#FF6B1A]"
+                    ? "bg-[#1E1B7A] text-white shadow-[0_6px_16px_-6px_rgba(30,27,122,0.45)]"
+                    : "floating-chip text-slate-700 hover:text-[#FF6B1A]"
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                    active ? "bg-white/20 text-white" : "bg-white text-slate-500"
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-lg ${
+                    active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                   }`}
                 >
                   {count}
@@ -150,14 +150,14 @@ export default function ProductCatalogFilter({
                   />
 
                   {product.isCustomizable && !isOutOfStock && (
-                    <span className="absolute top-2 left-2 bg-[#FF6B1A] text-white text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full shadow-xs">
+                    <span className="floating-chip absolute top-2 left-2 text-[#FF6B1A] text-[9px] font-black uppercase px-2.5 py-1">
                       Custom Print
                     </span>
                   )}
 
                   {isOutOfStock && (
                     <div className="absolute inset-0 bg-white/90 flex items-center justify-center p-2">
-                      <span className="bg-red-50 text-red-600 border border-red-200 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full flex items-center gap-1">
+                      <span className="floating-chip text-red-600 text-[10px] font-extrabold uppercase px-2.5 py-1 flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" /> Out of Stock
                       </span>
                     </div>
@@ -169,8 +169,9 @@ export default function ProductCatalogFilter({
                   <div className="space-y-1.5 sm:space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span
-                        className={`text-[9px] sm:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${meta.badgeBg} ${meta.badgeText}`}
+                        className={`inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-extrabold px-2.5 py-1 rounded-xl border ${meta.badgeBg} ${meta.badgeText}`}
                       >
+                        <span className={`w-1.5 h-1.5 rounded-full ${meta.dotColor}`} />
                         {meta.label}
                       </span>
 

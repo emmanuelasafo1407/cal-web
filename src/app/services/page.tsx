@@ -39,7 +39,7 @@ const SERVICES: ServiceDefinition[] = [
       "Open a SMART bank account, deposit or withdraw cash, pay bills, and send bank transfers.",
     accentTop: "border-t-[#FF6B1A]",
     iconBg: "bg-orange-50 text-[#FF6B1A]",
-    badgeStyle: "bg-orange-50 text-[#FF6B1A] border-orange-200",
+    badgeStyle: "floating-chip text-[#FF6B1A]",
     icon: Landmark,
   },
   {
@@ -50,7 +50,7 @@ const SERVICES: ServiceDefinition[] = [
       "Buy airtime, Data/AFA bundles, or visit our counter for fast Mobile Money cash-in and cash-out.",
     accentTop: "border-t-amber-500",
     iconBg: "bg-amber-50 text-amber-600",
-    badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
+    badgeStyle: "floating-chip text-amber-700",
     icon: Smartphone,
   },
   {
@@ -61,7 +61,7 @@ const SERVICES: ServiceDefinition[] = [
       "Get BECE, WASSCE, and NOV/DEC result checker voucher pins or let us print your result slip.",
     accentTop: "border-t-emerald-600",
     iconBg: "bg-emerald-50 text-emerald-600",
-    badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badgeStyle: "floating-chip text-emerald-700",
     icon: GraduationCap,
   },
   {
@@ -72,7 +72,7 @@ const SERVICES: ServiceDefinition[] = [
       "Custom vinyl laptop stickers cut cleanly to fit any laptop size and protect against scratches.",
     accentTop: "border-t-sky-600",
     iconBg: "bg-sky-50 text-sky-600",
-    badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+    badgeStyle: "floating-chip text-sky-700",
     icon: Laptop,
   },
   {
@@ -83,7 +83,7 @@ const SERVICES: ServiceDefinition[] = [
       "Event flyers, church banners, business logos, social media graphics, and clean video edits.",
     accentTop: "border-t-violet-600",
     iconBg: "bg-violet-50 text-violet-600",
-    badgeStyle: "bg-violet-50 text-violet-700 border-violet-200",
+    badgeStyle: "floating-chip text-violet-700",
     icon: Palette,
   },
   {
@@ -94,7 +94,7 @@ const SERVICES: ServiceDefinition[] = [
       "Football clubs and national jerseys printed with your chosen name, number, and team kit.",
     accentTop: "border-t-[#1E1B7A]",
     iconBg: "bg-indigo-50 text-[#1E1B7A]",
-    badgeStyle: "bg-indigo-50 text-[#1E1B7A] border-indigo-200",
+    badgeStyle: "floating-chip text-[#1E1B7A]",
     icon: Shirt,
   },
 ];
@@ -249,7 +249,7 @@ export default function ServicesHubPage() {
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 py-10 sm:py-16">
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-3 mb-10 sm:mb-12 animate-fade-in-up">
-        <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#FF6B1A] bg-orange-50 border border-orange-200 px-3.5 py-1 rounded-full">
+        <span className="floating-chip inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#FF6B1A] px-3.5 py-1.5">
           What We Offer
         </span>
         <h1 className="text-3xl sm:text-5xl font-black text-[#1E1B7A] tracking-tight">
@@ -275,12 +275,12 @@ export default function ServicesHubPage() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-[10px] font-bold px-3 py-1 rounded-full border ${service.badgeStyle}`}
+                      className={`text-[10px] font-extrabold px-3 py-1.5 ${service.badgeStyle}`}
                     >
                       {service.badge}
                     </span>
                     <div
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center ${service.iconBg}`}
+                      className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs ${service.iconBg}`}
                     >
                       <Icon className="w-5 h-5" />
                     </div>
@@ -310,7 +310,7 @@ export default function ServicesHubPage() {
 
       {/* Quick Direct Selection Grid Below for Accessibility */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-10">
-        <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+        <div className="floating-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-sm sm:text-base font-black text-[#1E1B7A]">
               Quick Select Any Service
@@ -319,13 +319,13 @@ export default function ServicesHubPage() {
               Tap a button below to open that service right away.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {SERVICES.map((srv) => (
               <button
                 key={srv.id}
                 type="button"
                 onClick={() => setSelectedService(srv)}
-                className="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-[#1E1B7A] text-[#1E1B7A] hover:text-white transition btn-press"
+                className="floating-chip px-4 py-2 text-xs font-bold text-[#1E1B7A] hover:bg-[#1E1B7A] hover:text-white btn-press"
               >
                 {srv.title}
               </button>

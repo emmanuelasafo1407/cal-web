@@ -102,14 +102,15 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         />
 
         <span
-          className={`absolute top-3 left-3 text-[10px] font-extrabold px-3 py-1 rounded-full border shadow-xs bg-white ${categoryMeta.badgeText}`}
+          className={`floating-chip absolute top-3 left-3 inline-flex items-center gap-1.5 text-[10px] font-extrabold px-3 py-1.5 ${categoryMeta.badgeText}`}
         >
+          <span className={`w-1.5 h-1.5 rounded-full ${categoryMeta.dotColor}`} />
           {categoryMeta.label}
         </span>
 
         {isOutOfStock && (
           <div className="absolute inset-0 bg-white/90 flex items-center justify-center p-4">
-            <span className="bg-red-50 border border-red-200 text-red-600 font-black text-xs uppercase px-4 py-2 rounded-full flex items-center gap-2 shadow-xs">
+            <span className="floating-chip text-red-600 font-black text-xs uppercase px-4 py-2 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" /> Out of Stock
             </span>
           </div>
@@ -121,12 +122,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`text-[11px] font-extrabold px-3 py-1 rounded-full border ${
+              className={`floating-chip text-[11px] font-extrabold px-3 py-1.5 ${
                 isOutOfStock
-                  ? "bg-red-50 text-red-600 border-red-200"
+                  ? "text-red-600"
                   : product.stockQuantity <= 3
-                  ? "bg-amber-50 text-amber-700 border-amber-200"
-                  : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  ? "text-amber-700"
+                  : "text-emerald-700"
               }`}
             >
               {isOutOfStock

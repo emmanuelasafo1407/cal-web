@@ -40,7 +40,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       <div className="max-w-5xl mx-auto space-y-6">
         <Link
           href="/products"
-          className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-[#1E1B7A] text-[#1E1B7A] font-extrabold text-xs px-4 py-2.5 rounded-full shadow-xs transition btn-press"
+          className="floating-chip inline-flex items-center gap-2 text-[#1E1B7A] hover:border-[#1E1B7A] font-extrabold text-xs px-4 py-2.5 btn-press"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Products
         </Link>

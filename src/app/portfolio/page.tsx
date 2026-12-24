@@ -39,7 +39,7 @@ export default async function PortfolioShowroomPage() {
   return (
     <main className="min-h-screen bg-[#F8FAFC] text-slate-900 py-10 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-3 mb-8 sm:mb-10 animate-fade-in-up">
-        <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-violet-700 bg-violet-50 border border-violet-200 px-3.5 py-1 rounded-full">
+        <span className="floating-chip inline-block text-[11px] font-extrabold uppercase tracking-wider text-violet-700 px-3.5 py-1.5">
           Our Work
         </span>
         <h1 className="text-3xl sm:text-5xl font-black text-[#1E1B7A] tracking-tight leading-tight">

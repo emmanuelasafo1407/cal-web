@@ -33,8 +33,8 @@ export default async function ProductsCatalogPage({ searchParams }: ProductsPage
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Clean White Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF6B1A] bg-orange-50 border border-orange-200 px-3 py-1 rounded-full">
+          <div className="space-y-2">
+            <span className="floating-chip inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FF6B1A] px-3.5 py-1.5">
               <ShoppingBag className="w-3.5 h-3.5" /> Store Catalog
             </span>
             <h1 className="text-3xl sm:text-4xl font-black text-[#1E1B7A] tracking-tight">
@@ -44,7 +44,7 @@ export default async function ProductsCatalogPage({ searchParams }: ProductsPage
               Phones, accessories, LED bulbs, and custom jerseys ready to order.
             </p>
           </div>
-          <div className="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-xs text-xs font-bold text-[#1E1B7A] w-fit">
+          <div className="floating-chip px-4 py-2.5 text-xs font-black text-[#1E1B7A] w-fit">
             {formattedProducts.length} Items
           </div>
         </div>
