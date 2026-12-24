@@ -37,28 +37,20 @@ export default async function PortfolioShowroomPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-slate-900 py-10 sm:py-16 px-4 sm:px-6 relative overflow-hidden">
-      <div className="absolute -top-20 -left-20 w-96 h-96 bg-violet-100/60 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 -right-20 w-96 h-96 bg-sky-100/60 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto relative z-10 space-y-10 text-center">
-        <div className="space-y-3 max-w-2xl mx-auto animate-fade-in-up">
-          <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest text-violet-700 bg-violet-50 border border-violet-200/70 px-3.5 py-1.5 rounded-full">
-            Creative Showroom
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black text-[#1E1B7A] tracking-tight leading-tight">
-            Visual Graphics, Videos &amp;{" "}
-            <span className="bg-gradient-to-r from-[#6D28D9] to-[#FF6B1A] bg-clip-text text-transparent">
-              Laptop Skins
-            </span>
-          </h1>
-          <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
-            Browse our recent event flyers, brand designs, promotional video edits, and before-and-after laptop skin wraps.
-          </p>
-        </div>
-
-        <PortfolioShowcase initialItems={formattedItems} />
+    <main className="min-h-screen bg-[#F8FAFC] text-slate-900 py-10 sm:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-3 mb-8 sm:mb-10 animate-fade-in-up">
+        <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-violet-700 bg-violet-50 border border-violet-200 px-3.5 py-1 rounded-full">
+          Our Work
+        </span>
+        <h1 className="text-3xl sm:text-5xl font-black text-[#1E1B7A] tracking-tight leading-tight">
+          Graphics, Videos &amp; Laptop Skins
+        </h1>
+        <p className="text-slate-600 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
+          Browse our flyers, banners, videos, and before-and-after laptop skin designs. Click any card to view full details.
+        </p>
       </div>
+
+      <PortfolioShowcase initialItems={formattedItems} />
     </main>
   );
 }

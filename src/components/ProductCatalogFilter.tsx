@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Search, ArrowRight, AlertTriangle, Sparkles, Package } from "lucide-react";
+import { Search, ArrowRight, AlertTriangle, Package } from "lucide-react";
 import { resolveProductImageUrl, getCategoryMeta } from "@/lib/productUtils";
 
 export interface CatalogProductRow {
@@ -150,13 +150,13 @@ export default function ProductCatalogFilter({
                   />
 
                   {product.isCustomizable && !isOutOfStock && (
-                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-gradient-to-r from-[#FF6B1A] to-[#F59E0B] text-white text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full shadow">
-                      <Sparkles className="w-2.5 h-2.5" /> Custom Print
+                    <span className="absolute top-2 left-2 bg-[#FF6B1A] text-white text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full shadow-xs">
+                      Custom Print
                     </span>
                   )}
 
                   {isOutOfStock && (
-                    <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] flex items-center justify-center p-2">
+                    <div className="absolute inset-0 bg-white/90 flex items-center justify-center p-2">
                       <span className="bg-red-50 text-red-600 border border-red-200 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" /> Out of Stock
                       </span>

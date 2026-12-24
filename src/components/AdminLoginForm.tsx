@@ -25,26 +25,26 @@ export default function AdminLoginForm() {
       className="space-y-4"
     >
       {error && (
-        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-xl font-bold text-center">
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl font-bold text-center">
           {error}
         </div>
       )}
 
-      <div className="space-y-1 text-left">
-        <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block px-1">
+      <div className="space-y-1.5 text-left">
+        <label className="text-xs font-bold text-slate-700 block">
           Username
         </label>
         <input
           type="text"
           name="username"
           placeholder="Enter your username"
-          className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#D4AF37] rounded-xl p-3.5 text-xs sm:text-sm font-semibold text-white focus:outline-none transition"
+          className="w-full bg-slate-50 border border-slate-200 focus:border-[#1E1B7A] focus:bg-white rounded-xl p-3.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none transition"
           required
         />
       </div>
 
-      <div className="space-y-1 text-left">
-        <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block px-1">
+      <div className="space-y-1.5 text-left">
+        <label className="text-xs font-bold text-slate-700 block">
           Password
         </label>
         <div className="relative">
@@ -52,13 +52,13 @@ export default function AdminLoginForm() {
             type={showPassword ? "text" : "password"}
             name="password"
             placeholder="Enter your password"
-            className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#D4AF37] rounded-xl p-3.5 pr-11 text-xs sm:text-sm font-semibold text-white focus:outline-none transition"
+            className="w-full bg-slate-50 border border-slate-200 focus:border-[#1E1B7A] focus:bg-white rounded-xl p-3.5 pr-11 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none transition"
             required
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition focus:outline-none"
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1E1B7A] transition focus:outline-none"
             aria-label="Toggle password visibility"
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -69,7 +69,7 @@ export default function AdminLoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-gradient-to-r from-[#D4AF37] to-[#F3CD59] text-[#002147] font-black text-xs uppercase tracking-widest py-3.5 rounded-xl shadow-lg hover:opacity-95 active:scale-[0.98] transition disabled:opacity-50"
+        className="w-full bg-[#1E1B7A] hover:bg-[#FF6B1A] text-white font-extrabold text-xs uppercase tracking-wider py-3.5 rounded-full shadow-sm active:scale-[0.98] transition disabled:opacity-50"
       >
         {loading ? "Logging in..." : "Log In"}
       </button>

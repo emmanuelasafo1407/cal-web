@@ -11,7 +11,6 @@ import {
   Plus,
   Minus,
   ArrowRight,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -103,14 +102,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         />
 
         <span
-          className={`absolute top-3 left-3 text-[10px] font-extrabold px-3 py-1 rounded-full border shadow-sm bg-white/95 backdrop-blur-md ${categoryMeta.badgeText}`}
+          className={`absolute top-3 left-3 text-[10px] font-extrabold px-3 py-1 rounded-full border shadow-xs bg-white ${categoryMeta.badgeText}`}
         >
           {categoryMeta.label}
         </span>
 
         {isOutOfStock && (
-          <div className="absolute inset-0 bg-white/80 backdrop-blur-xs flex items-center justify-center p-4">
-            <span className="bg-red-50 border border-red-200 text-red-600 font-black text-xs uppercase px-4 py-2 rounded-full flex items-center gap-2 shadow-sm">
+          <div className="absolute inset-0 bg-white/90 flex items-center justify-center p-4">
+            <span className="bg-red-50 border border-red-200 text-red-600 font-black text-xs uppercase px-4 py-2 rounded-full flex items-center gap-2 shadow-xs">
               <AlertTriangle className="w-4 h-4" /> Out of Stock
             </span>
           </div>
@@ -161,10 +160,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
           {/* APPAREL / JERSEY OPTIONS */}
           {isApparel && !isOutOfStock && (
-            <div className="space-y-4 p-4 sm:p-5 bg-slate-50/90 border border-slate-200/80 rounded-2xl">
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#1E1B7A]">
-                <Sparkles className="w-4 h-4 text-[#FF6B1A]" />
-                <span>Jersey Customization Options</span>
+            <div className="space-y-4 p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl">
+              <div className="text-xs font-black text-[#1E1B7A]">
+                Jersey Options
               </div>
 
               <div>
@@ -371,7 +369,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
           <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 font-medium">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Pay securely online via Mobile Money / Card or on Delivery</span>
+            <span>Pay via Mobile Money, Card, or Cash on Delivery</span>
           </div>
         </div>
       </div>

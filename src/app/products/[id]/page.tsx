@@ -36,9 +36,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 py-8 sm:py-12 px-4 sm:px-6 relative overflow-hidden">
-      <div className="absolute -top-20 -right-20 w-80 h-80 bg-indigo-100/50 rounded-full blur-3xl pointer-events-none" />
-      <div className="max-w-5xl mx-auto relative z-10 space-y-6">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 py-8 sm:py-12 px-4 sm:px-6">
+      <div className="max-w-5xl mx-auto space-y-6">
         <Link
           href="/products"
           className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-[#1E1B7A] text-[#1E1B7A] font-extrabold text-xs px-4 py-2.5 rounded-full shadow-xs transition btn-press"

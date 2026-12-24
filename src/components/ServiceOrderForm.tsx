@@ -129,14 +129,14 @@ export default function ServiceOrderForm({ serviceType, title }: FormProps) {
       </button>
 
       {successMsg && (
-        <div className="fixed bottom-5 right-5 bg-[#1E1B7A] text-white border border-orange-300 px-5 py-3.5 rounded-full shadow-2xl z-50 text-xs font-extrabold uppercase tracking-wider animate-fade-in">
-          ✓ {successMsg}
+        <div className="fixed bottom-5 right-5 bg-[#1E1B7A] text-white border border-orange-300 px-5 py-3.5 rounded-full shadow-lg z-50 text-xs font-extrabold uppercase tracking-wider animate-fade-in">
+          {successMsg}
         </div>
       )}
 
       {isOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 text-slate-900 animate-fade-in">
-          <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-indigo-50 space-y-4 max-h-[85vh] overflow-y-auto animate-scale-in">
+        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50 text-slate-900 animate-fade-in">
+          <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[85vh] overflow-y-auto animate-scale-in">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
               <h3 className="font-black text-sm uppercase tracking-tight text-[#1E1B7A]">
                 {title}
@@ -144,9 +144,9 @@ export default function ServiceOrderForm({ serviceType, title }: FormProps) {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-sm flex items-center justify-center transition"
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs flex items-center justify-center transition"
               >
-                ✕
+                Close
               </button>
             </div>
 
