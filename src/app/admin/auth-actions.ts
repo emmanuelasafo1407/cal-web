@@ -25,7 +25,7 @@ export async function loginAdmin(formData: FormData) {
     return { success: true };
   }
 
-  return { success: false, error: "Invalid cryptographic terminal access credentials." };
+  return { success: false, error: "Incorrect username or password." };
 }
 
 export async function logoutAdmin() {
