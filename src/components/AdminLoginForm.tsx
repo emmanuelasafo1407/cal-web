@@ -38,7 +38,7 @@ export default function AdminLoginForm() {
           type="text"
           name="username"
           placeholder="Enter your username"
-          className="w-full bg-slate-50 border border-slate-200 focus:border-[#1E1B7A] focus:bg-white rounded-xl p-3.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none transition"
+          className="w-full bg-slate-50 border border-slate-200 focus:border-[#1E1B7A] focus:bg-white rounded-xl p-3.5 text-base sm:text-sm font-semibold text-slate-900 focus:outline-none transition"
           required
         />
       </div>
@@ -52,7 +52,7 @@ export default function AdminLoginForm() {
             type={showPassword ? "text" : "password"}
             name="password"
             placeholder="Enter your password"
-            className="w-full bg-slate-50 border border-slate-200 focus:border-[#1E1B7A] focus:bg-white rounded-xl p-3.5 pr-11 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none transition"
+            className="w-full bg-slate-50 border border-slate-200 focus:border-[#1E1B7A] focus:bg-white rounded-xl p-3.5 pr-11 text-base sm:text-sm font-semibold text-slate-900 focus:outline-none transition"
             required
           />
           <button

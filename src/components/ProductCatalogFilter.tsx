@@ -61,7 +61,7 @@ export default function ProductCatalogFilter({
             placeholder="Search phones, chargers, LED bulbs, jerseys..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-200/80 rounded-2xl pl-11 pr-4 py-3.5 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1E1B7A] focus:bg-white transition"
+            className="w-full bg-slate-50 border border-slate-200/80 rounded-2xl pl-11 pr-4 py-3.5 text-base sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1E1B7A] focus:bg-white transition"
           />
         </div>
 
